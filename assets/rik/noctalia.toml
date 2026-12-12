@@ -139,8 +139,7 @@ widget_order = [
     "lockscreen-login-box@eDP-1",
     "lockscreen-login-box@DP-2",
     "lockscreen-login-box@DP-1",
-    "lockscreen-widget-0000000000000001",
-    "lockscreen-widget-0000000000000002"
+    "lockscreen-widget-0000000000000001"
 ]
 
     [lockscreen_widgets.grid]
@@ -280,17 +279,6 @@ widget_order = [
         shadow = true
         show_seconds = true
         timezone = ""
-
-    [lockscreen_widgets.widget.lockscreen-widget-0000000000000002]
-    box_height = 0.0
-    box_width = 0.0
-    cx = 1080.0
-    cy = 564.25
-    output = "eDP-1"
-    placement_height = 1350.0
-    placement_width = 2160.0
-    rotation = 0.0
-    type = "weather"
 
 [osd]
 follow_focused_output = true
