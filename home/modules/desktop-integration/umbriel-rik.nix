@@ -118,6 +118,10 @@ in {
           # forces it on for windows that can't ask (Xwayland clients).
           "Mod+Q" = once "window-close" // {allow_when_inhibited = true;};
           "Mod+Escape" = "session-quit";
+          # Lock through logind, so anything listening for the session's
+          # Lock signal hears it; Noctalia's lock screen answers it. Mod+L
+          # is focus-right (vim keys).
+          "Mod+Ctrl+L" = once "spawn loginctl lock-session";
           "Mod+Shift+Escape" = once "shortcuts-inhibit-toggle" // {allow_when_inhibited = true;};
           # 1Password Quick Access. As a native Wayland client
           # (NIXOS_OZONE_WL) 1Password can't grab its own global shortcut,
