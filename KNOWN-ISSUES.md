@@ -41,9 +41,16 @@ first days (also in `~/Projects/manage/nostrum/conversion-plan.md`, phase 5).
 - **If it stays in D0:** TLP's `RUNTIME_PM_ENABLE` isn't taking (it is
   what beat udev on datum), or something holds the card open.
 - **2026-12-10:** offload works; runtime D3 read `Not supported` with
-  the A500 stuck in D0. Cause and fix in section 2, "NVIDIA open modules:
-  runtime D3 broken on Linux 7.3". Patched; D3cold confirmed after a
+  the A500 stuck in D0 (about 4 W). Cause: since Linux 7.3 kthreads start
+  in an empty nullfs root, so the driver's `nv-probe` kthread can't open
+  the GPU's sysfs `config` file and silently disables runtime D3
+  (NVIDIA/open-gpu-kernel-modules#1507). Fixed for 620.73.04 with the
+  community patch from #1512 in `dgpu.nix`; D3cold confirmed after a
   reboot the same day.
+- **2026-12-13:** nixpkgs ships 620.85.02, which has NVIDIA's fix. Running
+  it unpatched since the 2026-12-12 boot: `Enabled (fine-grained)`,
+  `D3cold`. The patch, its version guard and the `patchPins` entry were
+  removed.
 
 ### Fingerprint reader in the greeter and lock screen
 - **Where:** `modules/nixos/fingerprint.nix`,
@@ -156,44 +163,6 @@ first days (also in `~/Projects/manage/nostrum/conversion-plan.md`, phase 5).
   fix). Drop the `package` override and the `patchPins` entry, rebuild,
   and check that `lpoptions -p Brother_MFC_L2740DW_series -l` lists
   options.
-
-### NVIDIA open modules: runtime D3 broken on Linux 7.3
-- **Where:** `modules/nixos/dgpu.nix` (`hardware.nvidia.package`),
-  `patches/nvidia-open-rtd3-kthread-nullfs.patch`
-- **What:** since Linux 7.3 ("fs,kthread: start all kthreads in nullfs")
-  every kthread starts with an empty root. The driver probes the GPU in an
-  `nv-probe-<bdf>` kthread, and there `nv_get_pci_sysfs_config()` fails
-  to open `/sys/bus/pci/devices/0000:01:00.0/config`. Without that file
-  `nv_dynamic_power_available()` returns false, and the driver silently
-  sets runtime D3 to never: `/proc/driver/nvidia/gpus/*/power` says
-  `Runtime D3 status: Not supported`, the device's `runtime_usage` stays
-  at 1, and the A500 sits in D0 at about 4 W. Nothing is logged at the
-  default level. The ACPI side (_PR3 on `\_SB_.PC00.PEG0`), the notebook
-  chassis type, the `NVreg_DynamicPowerManagement=0x02` setting and TLP were
-  all fine. Fedora on the same laptop worked because its kernel predated
-  7.3. Upstream: NVIDIA/open-gpu-kernel-modules#1507, fixed in 620.85.02
-  (2026-12-02), and NVIDIA plans backports to other branches. nixos-unstable
-  still had 620.73.04 on 2026-12-10.
-- **Fix (2026-12-10):** the community patch from
-  NVIDIA/open-gpu-kernel-modules#1512 (commit c66b7b8; it applies unchanged
-  to 620.73.04) is applied to `nvidiaPackages.stable.open`, for 620.73.04
-  only. With the GPL-only `userspace_init_fs` export present, the patch opens
-  the file under `scoped_with_init_fs()`. Only the kernel module is rebuilt;
-  userspace and the GSP firmware stay as cached.
-- **Verified (2026-12-10, after the reboot):** `Runtime D3 status: Enabled
-  (fine-grained)`, `Video Memory: Off`, `power_state` `D3cold`.
-- **Watched by:** `patchPins` in `modules/nixos/nightly-upgrade.nix`. When
-  nixpkgs moves past 620.73.04, the version guard in `dgpu.nix` leaves the
-  patch out by itself, and the nightly report flags the pin.
-- **Remove when:** nixpkgs ships 620.85.02 or later, or a backport. Drop
-  the `let` block in `dgpu.nix`, the patch file and the `patchPins` entry.
-  Then check, with the GPU idle, that
-  `/proc/driver/nvidia/gpus/*/power` reads `Enabled (fine-grained)` and
-  `/sys/bus/pci/devices/0000:01:00.0/power_state` reads `D3cold`.
-- **Not tried:** pinning the kernel to 7.2 (works per reports, but gives up
-  7.3 for one driver bug); the `production`/`latest` branches (the same
-  620.73.04 in nixpkgs); `nvidia-drm fbdev=1`, which plays no part: the
-  failure happens at probe, before any DRM client opens the card.
 
 ## 3. Accepted risks with a guard in place
 

@@ -14,29 +14,11 @@
 # kernel modules, and NixOS kernels don't enforce module signatures, so the
 # out-of-tree nvidia modules load with Secure Boot on. The A500's option
 # ROM is signed by Microsoft's UEFI CA, hence `enroll-keys --microsoft`.
-{config, ...}: let
-  # Linux 7.3 starts every kthread in an empty nullfs root. The driver
-  # probes the GPU in such a kthread and opens the GPU's sysfs PCI config
-  # file there to enable runtime PM; that now fails with ENOENT, and the
-  # driver quietly reports "Runtime D3 status: Not supported" and keeps
-  # the A500 in D0 (~4 W) for good. Fixed in 620.85.02
-  # (NVIDIA/open-gpu-kernel-modules#1507); nixpkgs has 620.73.04, so the
-  # community fix (#1512) is applied to the open modules for that version
-  # only. A newer driver leaves the patch out by itself, and the nightly
-  # report flags it (patchPins in nightly-upgrade.nix). KNOWN-ISSUES.md
-  # section 2.
-  stable = config.boot.kernelPackages.nvidiaPackages.stable;
-  nvidiaPackage =
-    if stable.version == "620.73.04"
-    then
-      stable
-      // {
-        open = stable.open.overrideAttrs (old: {
-          patches = (old.patches or []) ++ [../../patches/nvidia-open-rtd3-kthread-nullfs.patch];
-        });
-      }
-    else stable;
-in {
+#
+# Runtime D3 was broken on Linux 7.3 with driver 620.73.04
+# (NVIDIA/open-gpu-kernel-modules#1507) and patched locally until 620.85.02
+# fixed it (2026-12-13); history in KNOWN-ISSUES.md section 1.
+{config, ...}: {
   # Selects the nvidia driver (the NixOS module keys off this list even on
   # a Wayland-only system); modesetting stays first for the Intel side.
   services.xserver.videoDrivers = ["modesetting" "nvidia"];
@@ -44,7 +26,7 @@ in {
   hardware.nvidia = {
     # Open kernel modules: NVIDIA's recommended choice for Turing and newer.
     open = true;
-    package = nvidiaPackage;
+    package = config.boot.kernelPackages.nvidiaPackages.stable;
 
     modesetting.enable = true;
 
