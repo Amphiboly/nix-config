@@ -410,10 +410,13 @@ scale = 1.1499999999999999
 type = "pulser/hover-widgets:clock"
 
 [widget.media]
-max_length = 500
+hide_when_no_media = true
+max_length = 450
 min_length = 50
-peek = true
+peek = false
 peek_delay_ms = 75
+show_progress = true
+title_scroll = "while playing"
 
 [widget.menubar]
 type = "amancode22/global-menu:menubar"
