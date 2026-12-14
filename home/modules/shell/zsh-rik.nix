@@ -29,13 +29,25 @@
 
     initContent = ''
       export FZF_DEFAULT_COMMAND="${pkgs.fd}/bin/fd --type f --hidden --strip-cwd-prefix"
-      export FZF_DEFAULT_OPTS="--height=60% --layout=reverse --border=rounded --prompt=\"  \" --pointer=\"  \" --preview-window=right:65%:wrap:border-left"
-      # Noctalia's fzf template renders this snippet from the shell palette;
-      # it appends --color options to FZF_DEFAULT_OPTS. It has to come after
-      # the export above, which also resets the options in nested shells so
-      # the colours aren't appended twice. Palette changes reach new shells.
-      [[ -r ''${XDG_CONFIG_HOME:-$HOME/.config}/fzf/themes/noctalia.sh ]] &&
-        source ''${XDG_CONFIG_HOME:-$HOME/.config}/fzf/themes/noctalia.sh
+      # Noctalia's fzf community template (noctalia-dev/community-templates,
+      # fetched by Noctalia itself) renders noctalia.sh from the shell
+      # palette; sourced, it appends --color options to FZF_DEFAULT_OPTS.
+      # Palette changes reach new shells. Since its 2026-12-13 update the
+      # script, written for bash, first parses a non-empty FZF_DEFAULT_OPTS
+      # to drop old --color options with `read -n1`, which zsh rejects
+      # ("read:49: bad option: -1"). So it is sourced with the variable empty, skipping that
+      # loop, and our options go in front of its colours. Setting them here
+      # each time also resets nested shells, so colours aren't added twice.
+      fzf_opts="--height=60% --layout=reverse --border=rounded --prompt=\"  \" --pointer=\"  \" --preview-window=right:65%:wrap:border-left"
+      fzf_theme=''${XDG_CONFIG_HOME:-$HOME/.config}/fzf/themes/noctalia.sh
+      if [[ -r $fzf_theme ]]; then
+        FZF_DEFAULT_OPTS=
+        source $fzf_theme
+        export FZF_DEFAULT_OPTS="$fzf_opts"$'\n'"$FZF_DEFAULT_OPTS"
+      else
+        export FZF_DEFAULT_OPTS="$fzf_opts"
+      fi
+      unset fzf_opts fzf_theme
 
       bindkey -v
       export KEYTIMEOUT=1
