@@ -316,6 +316,7 @@ enabled = [
 [shell]
 corner_radius_scale = 0.25
 font_family = "Lilex Nerd Font Medium"
+launch_apps_as_systemd_services = true
 polkit_agent = true
 settings_show_advanced = true
 settings_window_translucent = true
