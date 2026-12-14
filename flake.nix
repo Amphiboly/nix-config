@@ -236,6 +236,8 @@
       ziggity = pkgs.callPackage ./pkgs/ziggity {};
       # `nix build .#tera` -- internet radio TUI (mpv); see pkgs/tera.
       tera = pkgs.callPackage ./pkgs/tera {};
+      # `nix build .#maud` -- Markdown reader (GPUI); see pkgs/maud.
+      maud = pkgs.callPackage ./pkgs/maud {};
       # `nix build .#luciole-scripts` -- Luciole's extra right-click
       # actions; see pkgs/luciole-scripts.
       luciole-scripts = pkgs.callPackage ./pkgs/luciole-scripts {};

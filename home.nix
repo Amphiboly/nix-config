@@ -30,6 +30,7 @@
     ./home/modules/browsers/zen-rik.nix
     ./home/modules/media/mpv.nix
     ./home/modules/media/tera.nix
+    ./home/modules/productivity/maud.nix
     ./home/modules/productivity/office.nix
     ./home/modules/productivity/okular.nix
     ./home/modules/productivity/document-fonts.nix
