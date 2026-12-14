@@ -416,7 +416,7 @@ min_length = 50
 peek = false
 peek_delay_ms = 75
 show_progress = true
-title_scroll = "while playing"
+title_scroll = "While Playing"
 
 [widget.menubar]
 type = "amancode22/global-menu:menubar"
