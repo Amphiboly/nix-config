@@ -223,11 +223,24 @@ in {
           "Mod+Shift+Page_Down" = "window-move-to-workspace-next";
           "Mod+F2" = "workspace-set-layout toggle";
 
-          # Scratchpad
-          "Mod+Shift+Space" = once "window-move-to-scratchpad";
-          "Mod+Space" = "scratchpad-toggle";
-          "Mod+Ctrl+Space" = once "window-restore-from-scratchpad";
-          "Mod+Tab" = "scratchpad-focus-next";
+          # Scratchpads (defined below, after layout). Mod+Space enters the
+          # "scratch" submap; then Space shows or hides misc, R radio (tera),
+          # C chat (iamb), each leaving the submap; Escape backs out. The
+          # second key works with Mod still held or released. Radio and chat
+          # start their program on first use (spawn_when_empty). Named
+          # scratchpads replace the implicit "default", so the other
+          # scratchpad binds name misc.
+          "Mod+Space" = once "submap scratch";
+          "submap[scratch],Space" = once "scratchpad-toggle misc" // {submap = "reset";};
+          "submap[scratch],Mod+Space" = once "scratchpad-toggle misc" // {submap = "reset";};
+          "submap[scratch],R" = once "scratchpad-toggle radio" // {submap = "reset";};
+          "submap[scratch],Mod+R" = once "scratchpad-toggle radio" // {submap = "reset";};
+          "submap[scratch],C" = once "scratchpad-toggle chat" // {submap = "reset";};
+          "submap[scratch],Mod+C" = once "scratchpad-toggle chat" // {submap = "reset";};
+          "submap[scratch],Escape" = "submap reset";
+          "Mod+Shift+Space" = once "window-move-to-scratchpad misc";
+          "Mod+Ctrl+Space" = once "window-restore-from-scratchpad misc";
+          "Mod+Tab" = "scratchpad-focus-next misc";
         }
         # The explicit binds above win (Mod+1's allow_when_inhibited).
         // lib.removeAttrs workspaceBinds ["Mod+1"];
@@ -243,6 +256,29 @@ in {
         # this, each application chooses its starting width.
         scrolling.default_extent_fraction = 0.5;
       };
+
+      # Named scratchpads (keys in the "scratch" submap above). Radio and
+      # chat each run one program in kitty, started the first time the pad
+      # is opened; its window joins the pad through the launch token, and
+      # the --class app_id lets the size rule below match it.
+      # capture_launches = false keeps other launches out of them while they
+      # are shown; proportional_size keeps their share of the screen across
+      # monitors. misc is the general-purpose pad that "default" was.
+      scratchpad = [
+        {name = "misc";}
+        {
+          name = "radio";
+          spawn_when_empty = "kitty --class tera -e tera";
+          capture_launches = false;
+          proportional_size = true;
+        }
+        {
+          name = "chat";
+          spawn_when_empty = "kitty --class iamb -e iamb";
+          capture_launches = false;
+          proportional_size = true;
+        }
+      ];
 
       # Rules combine in order, later values overriding earlier ones.
       # https://docs.noctalia.dev/umbriel/window-rules/
@@ -356,6 +392,15 @@ in {
           default_floating_size_px = {
             width = 860;
             height = 840;
+          };
+        }
+        # tera and iamb in their scratchpads (radio, chat): the --class
+        # app_ids from spawn_when_empty and iamb.desktop.
+        {
+          match.app_id = "^(tera|iamb)$";
+          default_floating_size_px = {
+            width = 1020;
+            height = 900;
           };
         }
         # Zen opens as a 2/3-width scrolling column.

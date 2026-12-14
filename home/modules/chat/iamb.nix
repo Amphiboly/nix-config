@@ -42,10 +42,12 @@ _: {
   # same id, shadows it and runs iamb in kitty directly, like yazi's in
   # xdg.nix.
   # %u stays, since iamb is the handler for matrix: URIs in that entry.
+  # --class iamb sets the Wayland app_id, as the chat scratchpad's
+  # spawn_when_empty does, so Umbriel's size rule matches either way.
   xdg.desktopEntries.iamb = {
     name = "iamb";
     genericName = "Matrix Client";
-    exec = "kitty -- iamb %u";
+    exec = "kitty --class iamb -- iamb %u";
     terminal = false;
     icon = "iamb";
     categories = ["Network" "InstantMessaging" "Chat"];
