@@ -1,5 +1,10 @@
 #!/usr/bin/env bash
 # File: deploy.sh
+# 2026-12-15: Clean revision stamps (as the nightly upgrade): a warning
+#   before building over uncommitted changes, and after an update the lock
+#   is committed (with the package changes) and the system built again at
+#   that commit before anything is activated. Ends with "push", not
+#   "commit".
 # 2026-11-18: nh 4.5: optional activation preview (dry-activate) with a
 #   switch/boot choice; nvd dropped in favour of nh's own build diff;
 #   "dry-run" step renamed, since it's a real build. Switch uses ./result
@@ -16,6 +21,10 @@
 
 set -euo pipefail
 
+# Run from the repo the script lives in: `nix flake update` and git work on
+# the current directory (nh itself builds $NH_FLAKE, which is the same repo).
+cd "$(dirname "$(readlink -f "$0")")"
+
 # Pause at the end is only useful for invokers whose terminal/panel would
 # otherwise vanish before the output can be read (e.g. the noctalia
 # nix-monitor widget's update_command). Interactive runs from an
@@ -25,6 +34,21 @@ PAUSE=0
 
 echo "NixOS Workstation Deployment Engine Triggered..."
 echo "=================================================="
+
+# =========================================================================
+# 0. Uncommitted Changes
+# =========================================================================
+# The system's configurationRevision is the commit it was built from, or
+# "<commit>-dirty" when tracked files have uncommitted changes. Commit
+# first, so the generation names exactly what it runs. Untracked files
+# aren't part of a git flake, so only tracked changes count.
+if [[ -n "$(git status --porcelain --untracked-files=no)" ]]; then
+    echo "Uncommitted changes to tracked files:"
+    git status --short --untracked-files=no
+    echo "A generation built now would be stamped $(git rev-parse --short HEAD)-dirty."
+    read -rp "Build anyway? (y/N): " build_dirty </dev/tty
+    [[ "$build_dirty" =~ ^[Yy]$ ]] || { echo "Aborted; commit first, then rerun."; exit 0; }
+fi
 
 # =========================================================================
 # 1. Update Flake Inputs
@@ -75,6 +99,31 @@ if ! nh os build --keep-going -o ./result; then
 fi
 
 # =========================================================================
+# 2a. Commit the Lock, Rebuild at the Commit
+# =========================================================================
+# After an update the build above ran with flake.lock uncommitted, so its
+# stamp would be "<parent>-dirty". Commit the lock, with the package
+# changes against the boot generation (gen-diff's list: version changes
+# only, without sizes, colour or size-only rebuilds), then build again at the commit: only the derivations that carry
+# the revision change, so it takes seconds. If that build fails, the
+# commit is undone (which also puts flake.lock back).
+if [[ -n "$lock_backup" ]] && ! git diff --quiet -- flake.lock; then
+    pkg_changes=$(nix store diff-closures /nix/var/nix/profiles/system ./result \
+        | sed -nE 's/\x1b\[[0-9;]*m//g; s/, -?[0-9.]+ ([KMGT]i)?B$//; /→/p') || true
+    [[ -n "$pkg_changes" ]] || pkg_changes="No package versions changed."
+    git commit --quiet -m "flake lock" \
+        -m "Updated and built by deploy.sh on $(date -I). Packages vs the boot generation:" \
+        -m "$pkg_changes" -- flake.lock
+    echo "Committed: $(git log --oneline -1)"
+    echo "Rebuilding at the commit (clean revision stamp)..."
+    if ! nh os build --diff never -o ./result; then
+        git reset --quiet --keep HEAD~1
+        echo "Rebuild failed; lock commit undone, flake.lock restored."
+        exit 1
+    fi
+fi
+
+# =========================================================================
 # 3. Preview Activation (optional)
 # =========================================================================
 # dry-activate runs switch-to-configuration in dry-activate mode on the
@@ -93,6 +142,7 @@ if [[ "$preview" =~ ^[Yy]$ ]]; then
     case "$choice" in
         [Bb]*) mode=boot ;;
         [Aa]*) echo "Aborted; nothing activated. ./result is kept as a GC root."
+               echo "(A lock commit made above stays: it built.)"
                exit 0 ;;
     esac
 fi
@@ -195,7 +245,7 @@ else
 fi
 
 echo -e "\nAll systems fully deployed and verified operational!"
-echo    " Remember to commit and push the changes!"
+echo    " Remember to push the changes!"
 if [[ "$PAUSE" -eq 1 ]]; then
     read -rp "Press [Enter] to continue..." </dev/tty
 fi
