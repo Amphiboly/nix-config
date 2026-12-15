@@ -19,6 +19,15 @@
 #   never mixed into an automatic generation, and the lock commit never
 #   lands under a working tree that's mid-edit.
 # - Build fails: flake.lock is restored, status-email-alert@ mails the log.
+# - Clean revision stamp (2026-12-15): the first build runs with flake.lock
+#   updated but uncommitted, so its configurationRevision would read
+#   "<parent>-dirty". Once it succeeds the lock is committed and the system
+#   built again at that commit; only the few derivations that carry the
+#   revision are rebuilt (seconds), and that second build is what gets
+#   staged. If the rebuild or staging fails, the commit is undone
+#   (`git reset --keep HEAD~1`, which also puts flake.lock back). The
+#   commit message names the system by name and version, not store path:
+#   the path depends on the commit, so it can't be known before it.
 #   (A hold-back for the CachyOS kernel input, for nights its cache lacked
 #   the new kernel, lived here briefly; it went with that kernel on
 #   2026-10-15. The kernel now comes from nixpkgs and cache.nixos.org.)
@@ -138,10 +147,15 @@
     # Holds the pieces of the success report.
     report=$(mktemp -d)
 
-    # From here on, any failure before the commit puts flake.lock back.
+    # From here on, any failure before the commit puts flake.lock back, and
+    # any failure after it, before staging, undoes the commit.
     committed=0
+    staged=0
     on_exit() {
-      if [ "$committed" = 0 ] && ! git_ diff --quiet -- flake.lock; then
+      if [ "$committed" = 1 ] && [ "$staged" = 0 ]; then
+        echo "Undoing the lock commit"
+        git_ reset --quiet --keep HEAD~1
+      elif [ "$committed" = 0 ] && ! git_ diff --quiet -- flake.lock; then
         echo "Restoring flake.lock"
         git_ checkout -- flake.lock
       fi
@@ -183,6 +197,24 @@
       pkg_changes="(nvd diff failed; see the journal)"
     fi
 
+    # Commit, then build again at the commit, so the staged generation's
+    # configurationRevision is that commit rather than "<parent>-dirty".
+    if git_ diff --quiet -- flake.lock; then
+      echo "flake.lock unchanged; nothing to commit."
+    else
+      git_ commit --quiet \
+        -m "flake lock (nightly)" \
+        -m "Updated, built and staged for next boot by nixos-nightly-upgrade on $(date -I). System: ''${out#/nix/store/*-}" \
+        -m "Packages vs the previous boot generation:" \
+        -m "$pkg_changes" \
+        -- flake.lock
+      committed=1
+      echo "Committed: $(git_ log --oneline -1)"
+      echo "== rebuild at the commit"
+      out=$(as_user nix build --no-link --print-out-paths "${toplevel}")
+      echo "built: $out"
+    fi
+
     if [ "$prev" = "$out" ]; then
       echo "Already the current boot generation; nothing to stage."
     else
@@ -190,19 +222,7 @@
       nix-env --profile /nix/var/nix/profiles/system --set "$out"
       "$out/bin/switch-to-configuration" boot
     fi
-
-    if git_ diff --quiet -- flake.lock; then
-      echo "flake.lock unchanged; nothing to commit."
-    else
-      git_ commit --quiet \
-        -m "flake lock (nightly)" \
-        -m "Updated, built and staged for next boot by nixos-nightly-upgrade on $(date -I). System: $out" \
-        -m "Packages vs the previous boot generation:" \
-        -m "$pkg_changes" \
-        -- flake.lock
-      committed=1
-      echo "Committed: $(git_ log --oneline -1)"
-    fi
+    staged=1
 
     echo "== pinned inputs"
     # Never fatal: called in an || context, and every query has its own
