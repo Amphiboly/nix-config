@@ -181,11 +181,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797305258,
-        "narHash": "sha256-KO6E5WqkmuJ3CYdWOVSrdi/L/8O/fPYkb+o/DJPwRLk=",
+        "lastModified": 1797346740,
+        "narHash": "sha256-GqvldcKTJzuw+T579tLea8BrgwTcADPgRlNfKsRfBU8=",
         "owner": "noctalia-dev",
         "repo": "luciole",
-        "rev": "366d4cc51e910769734b52ab1fa7cd88e58f8ba1",
+        "rev": "09113f8e0f6372abaafff02d477c35c1bdcc30b9",
         "type": "github"
       },
       "original": {
@@ -260,11 +260,11 @@
     },
     "nixpkgs_2": {
       "locked": {
-        "lastModified": 1796840808,
-        "narHash": "sha256-/BtPGTioJrhfoKmAmXocXl74Wx/yhWGm0HCiJ/Fvmmk=",
-        "rev": "a349d4b3ce421fa2a68b233bf13609665ebf0884",
+        "lastModified": 1797189117,
+        "narHash": "sha256-zsKOzohNknKI3FfrbWAdSFvq2di/VyGUHtca4IMzQO8=",
+        "rev": "39b5f66b5e5b20ccd09f8bb68dfb44126068fe94",
         "type": "tarball",
-        "url": "https://releases.nixos.org/nixos/unstable/nixos-27.05pre1139489.a349d4b3ce42/nixexprs.tar.zst"
+        "url": "https://releases.nixos.org/nixos/unstable/nixos-27.05pre1142255.39b5f66b5e5b/nixexprs.tar.zst"
       },
       "original": {
         "type": "tarball",
@@ -324,11 +324,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797320780,
-        "narHash": "sha256-GWqLzbeIDO2nHuls2d+ImhW6N+pL1N4cEhUH7WJsV0w=",
+        "lastModified": 1797351619,
+        "narHash": "sha256-mCl+0CFzKqMpF8Y87N6SVRusa4ydt+lGhEN3pOJkSl0=",
         "owner": "nix-community",
         "repo": "NUR",
-        "rev": "59d8130b9f12c8f991f053e94f5dbef973e49bd1",
+        "rev": "c17ea5eae70fd2097062cc82580426c889350bf8",
         "type": "github"
       },
       "original": {
@@ -441,11 +441,11 @@
         "xdg-desktop-portal-umbriel": "xdg-desktop-portal-umbriel"
       },
       "locked": {
-        "lastModified": 1797297163,
-        "narHash": "sha256-xupPKLs5FVvddHThGkb2oKNQCkHmDhXjYincM2M46wk=",
+        "lastModified": 1797345909,
+        "narHash": "sha256-XK+6GRLM3sl+DybKsIOgEyOu0WcwvjWYomNduTrh6pk=",
         "owner": "noctalia-dev",
         "repo": "umbriel",
-        "rev": "d777933d732bfc7bbd47d99d52a9919cfb1c3079",
+        "rev": "90409ba189f2c3087de985cae9fa3789e847a653",
         "type": "github"
       },
       "original": {
