@@ -70,7 +70,14 @@ in {
       nostrum11 = {
         name = "nostrum11";
         genericName = "Remote Desktop";
-        exec = "sdl-freerdp-new-workspace ${profileDir}/nostrum11.rdp";
+        # Host folders as drives in the guest ("docs on nostrum" etc. under
+        # This PC). Given on the command line, as tested on datum
+        # 2026-12-16; options after the .rdp file add to it.
+        exec = lib.concatStringsSep " " [
+          "sdl-freerdp-new-workspace ${profileDir}/nostrum11.rdp"
+          "/drive:docs,${config.home.homeDirectory}/Documents"
+          "/drive:projects,${config.home.homeDirectory}/Projects"
+        ];
         icon = "computer";
         categories = ["Network" "RemoteAccess"];
       };
