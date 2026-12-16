@@ -8,34 +8,72 @@
 #
 # Also a connection profile and launcher for 5CD-RACK. The name resolves
 # through Tailscale MagicDNS; RDP to its LAN address is firewalled.
-{config, ...}: let
-  rackProfile = "${config.xdg.configHome}/freerdp/5cd-rack.rdp";
+#
+# On nostrum only, a profile and launcher for its Windows 11 guest
+# (libvirt domain win11, computer name nostrum11; windows-vm.md in the
+# manage repo). The name resolves through nss-libvirt (virtualisation.nix)
+# to its address on libvirt's NAT network. The guest isn't started with the
+# laptop: start it in virt-manager first. The user is the guest's local
+# profile name, the password the Microsoft account's.
+{
+  config,
+  lib,
+  osConfig,
+  ...
+}: let
+  profileDir = "${config.xdg.configHome}/freerdp";
+  hasGuest = osConfig.networking.hostName == "nostrum";
 in {
-  xdg.configFile = {
-    "freerdp/sdl-freerdp.json".text = builtins.toJSON {
-      # Default is Right Shift alone.
-      SDL_KeyModMask = ["KMOD_LCTRL" "KMOD_LALT"];
-      # Default D. Left at their defaults: Return (fullscreen), M (minimize),
-      # R (resizeable), G (keyboard/mouse grab).
-      SDL_Disconnect = "SDL_SCANCODE_Q";
-    };
+  xdg.configFile = lib.mkMerge [
+    {
+      "freerdp/sdl-freerdp.json".text = builtins.toJSON {
+        # Default is Right Shift alone.
+        SDL_KeyModMask = ["KMOD_LCTRL" "KMOD_LALT"];
+        # Default D. Left at their defaults: Return (fullscreen), M (minimize),
+        # R (resizeable), G (keyboard/mouse grab).
+        SDL_Disconnect = "SDL_SCANCODE_Q";
+      };
 
-    # No password stored; sdl-freerdp prompts for it.
-    "freerdp/5cd-rack.rdp".text = ''
-      full address:s:5CD-RACK
-      username:s:5CD-RACK\5CD
-      dynamic resolution:i:1
-      redirectclipboard:i:1
-      desktopscalefactor:i:100
-    '';
-  };
+      # No password stored; sdl-freerdp prompts for it.
+      "freerdp/5cd-rack.rdp".text = ''
+        full address:s:5CD-RACK
+        username:s:5CD-RACK\5CD
+        dynamic resolution:i:1
+        redirectclipboard:i:1
+        desktopscalefactor:i:100
+      '';
+    }
+    (lib.mkIf hasGuest {
+      # Self-signed certificate on the guest, accepted on first connect.
+      "freerdp/nostrum11.rdp".text = ''
+        full address:s:nostrum11
+        username:s:rik
+        dynamic resolution:i:1
+        redirectclipboard:i:1
+        desktopscalefactor:i:100
+      '';
+    })
+  ];
 
-  xdg.desktopEntries."5cd-rack" = {
-    name = "5CD-RACK";
-    genericName = "Remote Desktop";
-    # Wrapper from sdl-freerdp.nix: opens on an empty workspace.
-    exec = "sdl-freerdp-new-workspace ${rackProfile}";
-    icon = "network-server";
-    categories = ["Network" "RemoteAccess"];
-  };
+  xdg.desktopEntries = lib.mkMerge [
+    {
+      "5cd-rack" = {
+        name = "5CD-RACK";
+        genericName = "Remote Desktop";
+        # Wrapper from sdl-freerdp.nix: opens on an empty workspace.
+        exec = "sdl-freerdp-new-workspace ${profileDir}/5cd-rack.rdp";
+        icon = "network-server";
+        categories = ["Network" "RemoteAccess"];
+      };
+    }
+    (lib.mkIf hasGuest {
+      nostrum11 = {
+        name = "nostrum11";
+        genericName = "Remote Desktop";
+        exec = "sdl-freerdp-new-workspace ${profileDir}/nostrum11.rdp";
+        icon = "computer";
+        categories = ["Network" "RemoteAccess"];
+      };
+    })
+  ];
 }

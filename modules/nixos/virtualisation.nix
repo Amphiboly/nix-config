@@ -90,6 +90,10 @@ in {
     # virtiofsd: a host directory as a drive in the guest (needs WinFsp and
     # the virtio-fs service from virtio-win-guest-tools in Windows).
     qemu.vhostUserPackages = [pkgs.virtiofsd];
+    # nss-libvirt: the host resolves a guest on the NAT network by the
+    # hostname it sent with its DHCP request (nostrum11), from the leases
+    # in /var/lib/libvirt/dnsmasq. Used by the RDP launcher.
+    nss.enable = true;
   };
 
   # USB sticks and the like into the guest from the SPICE viewer.
