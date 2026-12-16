@@ -63,6 +63,8 @@
     ../../modules/nixos/onepassword.nix
     ../../modules/nixos/kdeconnect.nix
     ../../modules/nixos/remote-desktop.nix
+    # libvirt/QEMU for the Windows 11 guest (Quicken, Word, Excel)
+    ../../modules/nixos/virtualisation.nix
     ../../modules/nixos/dropbox-sync.nix
     ../../modules/nixos/system-environment.nix
     ../../modules/nixos/fastfetch.nix

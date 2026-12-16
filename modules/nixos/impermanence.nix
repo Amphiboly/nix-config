@@ -163,6 +163,19 @@ in {
                 configureParent = true;
               }
               {
+                # systemd's host key for encrypted credentials (systemd-creds,
+                # LoadCredentialEncrypted=). libvirtd loads one
+                # (secrets-encryption-key in the preserved /var/lib/libvirt);
+                # lost at the first reboot after the key was made, libvirtd
+                # failed at CREDENTIALS and restarted endlessly (datum,
+                # 2026-12-16). Bind-mounted, so it must exist in /persist
+                # first (`systemd-creds setup`, then copy it there): systemd
+                # writes it by renaming a temporary file, which fails onto
+                # a mount point.
+                file = "/var/lib/systemd/credential.secret";
+                mode = "0400";
+              }
+              {
                 # Boot entry naming, tied to machine-id.
                 file = "/etc/kernel/entry-token";
                 mode = "0644";
