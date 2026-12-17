@@ -48,6 +48,13 @@ _: {
         "**/.~lock.*#"
         "**/*.bak"
 
+        # Word/Excel owner files (~$name.docx) and Word's save-time temp
+        # files (~WRL0001.tmp), written by the nostrum11 guest through the
+        # RDP drive. (?d): Syncthing may delete them if they would keep a
+        # directory deleted on the other side from going away.
+        "(?d)**/~$*"
+        "(?d)**/~WR*.tmp"
+
         # Editor swap/backup/tmp files
         "**/*.swp"
         "**/*.swo"
@@ -91,6 +98,10 @@ _: {
 
         # LibreOffice lock files
         "**/.~lock.*#"
+
+        # Word/Excel owner and temp files, as in projects
+        "(?d)**/~$*"
+        "(?d)**/~WR*.tmp"
 
         # Editor swap/backup/tmp files. The tmp dirs under Tax are scratch.
         "**/*.swp"
