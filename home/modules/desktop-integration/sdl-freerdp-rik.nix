@@ -77,6 +77,10 @@ in {
           "sdl-freerdp-new-workspace ${profileDir}/nostrum11.rdp"
           "/drive:docs,${config.home.homeDirectory}/Documents"
           "/drive:projects,${config.home.homeDirectory}/Projects"
+          # No RDP graphics pipeline: with it, Quicken's menu bar showed only
+          # File and Help until Alt+E forced a redraw (the SPICE console was
+          # fine). Tested 2026-12-16; costs bandwidth, which is local here.
+          "-gfx"
         ];
         icon = "computer";
         categories = ["Network" "RemoteAccess"];
