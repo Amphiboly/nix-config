@@ -43,6 +43,7 @@
     ../../modules/nixos/boot.nix
     ../../modules/nixos/secure-boot.nix
     ../../modules/nixos/firmware.nix
+    ../../modules/nixos/tpm2.nix
     ../../modules/nixos/dgpu.nix
     ../../modules/nixos/networking.nix
     ../../modules/nixos/bluetooth.nix
