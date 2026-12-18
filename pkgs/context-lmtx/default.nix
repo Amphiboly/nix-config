@@ -54,11 +54,11 @@
 }: let
   raw = stdenv.mkDerivation {
     pname = "context-lmtx-raw";
-    version = "2026-10-31";
+    version = "2026-12-16";
 
     outputHashMode = "recursive";
     outputHashAlgo = "sha256";
-    outputHash = "sha256-6asN4A+jczyGYpLa0WBZ+v873WP+zxf6sMce/JBM+Zo=";
+    outputHash = "sha256-wRnjQXTJ4ystqzCMhKgH+1omuNeEocp6LMVMZBmsaFg=";
     nativeBuildInputs = [autoPatchelfHook curl cacert unzip];
 
     dontUnpack = true;
