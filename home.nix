@@ -9,6 +9,7 @@
     ./home/modules/unix-tools/cli-utils.nix
     ./home/modules/unix-tools/fastfetch-rik.nix
     ./home/modules/unix-tools/nix-index.nix
+    ./home/modules/unix-tools/nix-search-tv.nix
     ./home/modules/unix-tools/gen-diff.nix
     ./home/modules/unix-tools/python.nix
     ./home/modules/unix-tools/claude-code.nix
