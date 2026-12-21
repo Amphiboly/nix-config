@@ -26,7 +26,6 @@
     ./home/modules/editors/vim-rik.nix
     ./home/modules/editors/helix.nix
     ./home/modules/browsers/firefox.nix
-    ./home/modules/browsers/firefox-rik.nix
     ./home/modules/browsers/zen.nix
     ./home/modules/browsers/zen-rik.nix
     ./home/modules/media/mpv.nix
