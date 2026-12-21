@@ -8,7 +8,6 @@
   imports = [
     ./home/modules/theme/fonts.nix
     ./home/modules/unix-tools/git.nix
-    ./home/modules/unix-tools/git-identity-rik.nix
     ./home/modules/unix-tools/ziggity.nix
     ./home/modules/unix-tools/direnv.nix
     ./home/modules/unix-tools/cli-utils.nix
