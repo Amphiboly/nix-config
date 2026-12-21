@@ -658,15 +658,12 @@ recent history.
 
 ### Gaze tuning
 - **Where:** `modules/nixos/facial-auth.nix`
-- `parallel_capture = "auto"`, line 91. Try it "once the serial setup has
-  proven itself."
-- `security.level = "high"`, line 97. Named as the next step up; the CPU
-  should handle it.
-- Anti-spoof threshold 0.8 → 0.95, line 104. Optional.
-- **2026-12-21:** a stash from 2026-12-07 (Gaze v0.6.1 plus
-  `parallel_capture = "auto"`, held back by GunduLabs/gaze#1153) is saved
-  as `~/Projects/nix/datum/gaze-v0.6.1-stash-2026-12-07.patch`. #1153 was
-  merged on 12-07 and v0.6.2 is out (12-12), so the bump is unblocked.
+- `security.level = "high"`. Named as the next step up; the CPU should
+  handle it.
+- Anti-spoof threshold 0.8 → 0.95 (`liveness`). Optional.
+- **2026-12-21:** Gaze bumped to v0.6.2 with `parallel_capture = "auto"`
+  (the 2026-12-07 stash, held back then by GunduLabs/gaze#1153), deployed
+  with `deploy-datum`.
 
 ### MX150: nouveau blacklisted, card powered off
 - **Where:** `modules/nixos/dgpu-mx150.nix`.

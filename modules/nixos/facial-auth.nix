@@ -122,10 +122,20 @@ in {
       cameras = {
         rgb = builtinRgbNode;
         ir = builtinCamera;
-        # parallel_capture stays at its default, "never" (RGB, then IR). The
-        # two spectra are separate UVC functions here, so "auto" would stream
-        # them at once and cut latency; try it once the serial setup has
-        # proven itself.
+        # Capture RGB and IR at the same time. "auto" goes parallel only when
+        # the two sources sit on separate hardware functions, which they do
+        # here (UVC interfaces 0 and 2), so it cuts latency; a camera whose
+        # sensors share one function stays serial. If a parallel attempt
+        # loses a stream, gazed retries it one camera at a time and keeps
+        # this pair serial until it restarts (journal: "retrying with one
+        # camera at a time"); if that shows up on every attempt, set "never".
+        # Upstream's default was "never" until 0.6.1 and is "auto" since;
+        # set explicitly so a default flip can't change it unnoticed.
+        #
+        # auth.prewarm_ir_on_resume (start the IR camera on resume while a
+        # session is locked) stays at its default, off: on in 0.6.1, opt-in
+        # since 0.6.2 (GunduLabs/gaze#1161).
+        parallel_capture = "auto";
       };
 
       # security.level stays at its default, "medium": SCRFD-500M +

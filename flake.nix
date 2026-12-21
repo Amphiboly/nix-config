@@ -130,7 +130,7 @@
     # bumps), and with no binary cache each one meant a full Rust build.
     # Releases are roughly weekly. nixpkgs bumps still rebuild it.
     gaze = {
-      url = "github:GunduLabs/gaze/v0.6.0";
+      url = "github:GunduLabs/gaze/v0.6.2";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };

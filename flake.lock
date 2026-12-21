@@ -116,16 +116,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1795967624,
-        "narHash": "sha256-1RPxLsNv0tRlEGjuwHBMny3Fv3AhLzKrfEUolGR8XJU=",
+        "lastModified": 1797090124,
+        "narHash": "sha256-KpwP9gBh0RqTn9jWu9FALAEC/HK5veU0HgN+anQipXM=",
         "owner": "GunduLabs",
         "repo": "gaze",
-        "rev": "0100d768d5c0413c9e8fd565234acfdac39fc07d",
+        "rev": "b85c884c7bddbb7b0c8b684f4f5a27d70fda3a30",
         "type": "github"
       },
       "original": {
         "owner": "GunduLabs",
-        "ref": "v0.6.0",
+        "ref": "v0.6.2",
         "repo": "gaze",
         "type": "github"
       }
