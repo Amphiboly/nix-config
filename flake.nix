@@ -1,6 +1,6 @@
 # flake.nix
 {
-  description = "NixOS flake for nostrum, HP ZBook Firefly 16 G10";
+  description = "NixOS flake for nostrum (HP ZBook Firefly 16 G10) and datum (HP Spectre x360 15)";
 
   inputs = {
     #   nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
@@ -118,6 +118,21 @@
       url = "github:noctalia-dev/community-umbriel-shaders";
       flake = false;
     };
+
+    # Facial authentication, datum only (modules/nixos/facial-auth.nix).
+    # `follows` is safe here only because the nixpkgs above is unstable:
+    # gaze is Rust edition 2024, and a stable channel's older rustc breaks
+    # partway through its dependency tree. Keep it: it also builds
+    # pam_gaze.so against the same glibc as the processes that load it
+    # (greetd, login).
+    # Pinned to a release tag; bump the tag by hand. The default branch
+    # takes several Renovate commits a day (lock-file maintenance, deps
+    # bumps), and with no binary cache each one meant a full Rust build.
+    # Releases are roughly weekly. nixpkgs bumps still rebuild it.
+    gaze = {
+      url = "github:GunduLabs/gaze/v0.6.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs = {
@@ -196,19 +211,21 @@
     # enrolling again in step 6 whatever the backup holds.
     #
     # Changing a login password: users/default.nix.
-    nixosConfigurations.nostrum = nixpkgs.lib.nixosSystem {
-      inherit system;
-      specialArgs = {inherit inputs;};
-      modules = [
-        ./hosts/nostrum
-        # The commit this generation was built from, for
-        # `nixos-version --configuration-revision`: the full hash from a
-        # clean tree, "<hash>-dirty" from one with uncommitted changes
-        # (that hash is the last commit, not what was built), null when
-        # there's no git (e.g. a path: build of a Syncthing copy).
-        {system.configurationRevision = inputs.self.rev or inputs.self.dirtyRev or null;}
-      ];
-    };
+    # One per hosts/<name>/ (which imports hosts/common.nix).
+    nixosConfigurations = nixpkgs.lib.genAttrs ["nostrum" "datum"] (name:
+      nixpkgs.lib.nixosSystem {
+        inherit system;
+        specialArgs = {inherit inputs;};
+        modules = [
+          ./hosts/${name}
+          # The commit this generation was built from, for
+          # `nixos-version --configuration-revision`: the full hash from a
+          # clean tree, "<hash>-dirty" from one with uncommitted changes
+          # (that hash is the last commit, not what was built), null when
+          # there's no git (e.g. a path: build of a Syncthing copy).
+          {system.configurationRevision = inputs.self.rev or inputs.self.dirtyRev or null;}
+        ];
+      });
 
     packages.${system} = {
       # `nix build .#context-lmtx` -- see pkgs/context-lmtx for what this is

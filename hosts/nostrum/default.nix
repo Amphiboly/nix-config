@@ -26,6 +26,10 @@ _: {
 
     # datum's remote builder (the nixremote user).
     ../../modules/nixos/build-host.nix
+
+    # The nightly flake update runs here only: this is where the repo is.
+    # (Staging datum's next boot too is phase 5 of the merge plan.)
+    ../../modules/nixos/nightly-upgrade.nix
   ];
 
   networking.hostName = "nostrum";

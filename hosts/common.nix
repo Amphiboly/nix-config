@@ -57,7 +57,6 @@
     ../modules/nixos/printing.nix
     ../modules/nixos/fonts.nix
     ../modules/nixos/nix-settings.nix
-    ../modules/nixos/nightly-upgrade.nix
     ../modules/nixos/power-management.nix
     ../modules/nixos/pipewire.nix
     ../modules/nixos/session-daemons.nix
