@@ -178,17 +178,6 @@ first days (also in `~/Projects/manage/nostrum/conversion-plan.md`, phase 5).
 
 ## 4. Deferred or not yet done
 
-### Guest account remnants
-- **Where:** `modules/nixos/users/guest.nix`, `home-guest.nix`,
-  `home/modules/**/*-guest.nix`, `assets/guest/`, `homeConfigurations.guest`
-  in `flake.nix`, and guest mentions in `backups.nix` (a guarded pass that
-  skips when `/home/guest` is absent), `ssh.nix`, `onepassword.nix`,
-  `system-environment.nix`, `noctalia-greeter.nix`, `users/rik.nix`,
-  `users/default.nix` and a few HM modules.
-- **What:** nostrum has no guest account (decided 2026-11-21): the
-  host doesn't import `users/guest.nix` or `home-guest.nix`, so all of this
-  is inert. Removing it is a cleanup of its own, not done yet.
-
 ### Thunderbird accounts are not declarative
 - **Where:** `home/modules/productivity/thunderbird.nix`
 - **What:** SMTP + NNTP + RSS could never all be declared at once, so the
@@ -282,8 +271,6 @@ None of these were documented as issues; they turned up while reading.
   `modules/nixos/backups.nix`, `home.nix`. Also
   `home/modules/unix-tools/claude-code-rik.nix` calls itself
   `claude-rik.nix`.
-- **Noctalia options it no longer recognises** in `assets/guest/noctalia.toml`
-  (`# unknown setting …`). Goes with the guest cleanup.
 - **`hosts/nostrum/hardware-configuration.nix`** points at
   `/etc/nixos/configuration.nix`. That's the generator's boilerplate and
   harmless, but the path doesn't exist here.

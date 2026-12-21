@@ -73,8 +73,7 @@
   separately, so changing a shared secret means updating both repos.
   Plaintext staging is `../secrets.dec/` (never synced); `mksecrets`
   encrypts it into `secrets/`.
-- Single user: rik. No guest account (its modules are still in the tree,
-  unused; see KNOWN-ISSUES.md).
+- Single user: rik. The guest account's modules were removed on 2026-12-21.
 - Builds: nostrum builds locally and offloads to nobody. It is datum's
   remote builder, through the restricted `nixremote` user
   (`modules/nixos/build-host.nix`).
@@ -115,11 +114,11 @@ mode and dies looking for `<nixos-config>`.
 - Target: modular dendritic structure, one app/tool per file. System modules in
   `modules/nixos/`, Home Manager modules in `home/modules/`, per-host
   composition in `hosts/nostrum/`.
-- Keep system-level privileges separate from user-level Home Manager ones.
-  Users must be able to change their own config without full system rebuild
-  access — see the standalone `homeConfigurations` in `flake.nix`, which
-  apply without sudo. Passwords are the exception: `users.mutableUsers =
-  false`, so they are admin-managed sops hashes; see
+- Keep system-level settings in NixOS modules and user-level ones in Home
+  Manager modules. Home Manager runs only as the NixOS module, for rik
+  (the standalone `homeConfigurations` went with the guest account on
+  2026-12-21), so a home change needs a system rebuild. Passwords:
+  `users.mutableUsers = false`, so they are admin-managed sops hashes; see
   `modules/nixos/users/default.nix`.
 - Decoupling: Home Manager modules should remain extractable and usable
   independently of `nixosConfigurations`.

@@ -89,8 +89,8 @@
     # trial 2026-11-14..16 (git history); thunar.nix before that.
     ../../modules/nixos/desktop/luciole.nix
 
-    # Home Manager: system-managed activation (requires a full rebuild).
-    # For rebuild-free per-user switches, see flake.nix's homeConfigurations.
+    # Home Manager: system-managed activation, rik only (the standalone
+    # homeConfigurations went with the guest account, 2026-12-21).
     inputs.home-manager.nixosModules.home-manager
   ];
 

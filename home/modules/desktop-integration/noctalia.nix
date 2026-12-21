@@ -6,8 +6,8 @@
 # the shared half -- enable/systemd/package, identical for every user -- so
 # any user who imports it plus a noctalia-<user>.nix companion (which
 # supplies `settings` from assets/<user>/noctalia.toml) gets a working shell
-# when they log in to Umbriel, not a bare compositor. See
-# home.nix + noctalia-rik.nix and home-guest.nix + noctalia-guest.nix.
+# when they log in to Umbriel, not a bare compositor. See home.nix +
+# noctalia-rik.nix.
 #
 # This is per-user rather than system-wide, matching this repo's split
 # between system privileges and Home Manager config -- Noctalia starts via

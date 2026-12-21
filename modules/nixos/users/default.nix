@@ -9,8 +9,7 @@ _: {
   # Immutable since 2026-11-09: /etc/passwd, /etc/shadow and /etc/group are
   # rewritten from users.users at every activation (every switch and every
   # boot), passwords included. Passwords are admin-managed: rik's and
-  # root's come from sops hashes (rik.nix, root.nix), guest's is a fixed
-  # known one (guest.nix).
+  # root's come from sops hashes (rik.nix, root.nix).
   #
   # Why not mutable: the impermanence plan (IMPERMANENCE-PLAN.md) wipes /
   # at boot, and /etc/shadow can't be carried across. pam_unix (what

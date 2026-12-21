@@ -3,7 +3,7 @@
 # Opt-in per-user Dropbox sync. The `maestral` binary is installed system-wide
 # (see modules/nixos/dropbox-sync.nix); this module only wires up this user's
 # own sync daemon against their own Dropbox account. Profiles that shouldn't
-# get a Dropbox sync (e.g. guest) simply don't import this module.
+# get a Dropbox sync simply don't import this module.
 {
   config,
   lib,

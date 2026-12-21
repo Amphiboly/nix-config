@@ -123,7 +123,8 @@
 
   # Retention (since 2026-11-24; before that nothing was ever forgotten).
   # Applied per group, and rustic groups snapshots by host, label and
-  # paths, so rik, guest and system each keep their own set. btrbk's
+  # paths, so rik and system each keep their own set. (datum's old
+  # user:guest snapshots stay; keep-N rules never empty a group.) btrbk's
   # hourly local snapshots cover the short term. The first dry run on
   # datum would have dropped 227 snapshots; Rik checked the keeps.
   retentionArgs = "--keep-daily 14 --keep-weekly 8 --keep-monthly 24 --keep-yearly 5";
@@ -289,14 +290,13 @@
       fi
       # NOT `snapshots latest` -- "latest" there is a positional snapshot ID
       # and resolves to a single snapshot repo-wide (the most recently
-      # *created* one), not one per group. Guest always backs up a few
-      # seconds after rik in the same run, so that silently hid the rik
-      # snapshot every single time: guest's slightly newer timestamp always
-      # "won" and rik's never appeared.
+      # *created* one), not one per group. When datum still backed up a
+      # guest profile a few seconds after rik's, that hid rik's snapshot
+      # every time: the newer timestamp always "won". The system snapshot
+      # would do the same now.
       #
       # --filter-last 1 is the actual "newest per group" query; grouping
-      # defaults to host,label,paths, so with --as-path=/home/rik and
-      # /home/guest that is one row per profile.
+      # defaults to host,label,paths, so that is one row per profile.
       if ! ${lib.getExe backupRustic} snapshots --filter-last 1; then
         echo "  (could not list latest snapshots; showing everything)"
         ${lib.getExe backupRustic} snapshots
@@ -538,17 +538,6 @@ in {
             --glob="!/run/restic-atomic-home/rik/.config/maestral" \
             --glob="!/run/restic-atomic-home/rik/.local/share/maestral" \
             /run/restic-atomic-home/rik
-        fi
-
-        # Guest profile backup pipeline (guest)
-        if [ -d "/run/restic-atomic-home/guest" ]; then
-          echo "Syncing profile dataset: guest..."
-          rustic backup \
-            --as-path=/home/guest \
-            --tag="user:guest" \
-            --exclude-if-present=CACHEDIR.TAG \
-            --glob="!/run/restic-atomic-home/guest/.cache" \
-            /run/restic-atomic-home/guest
         fi
 
         # System state pipeline (see systemStatePaths above).

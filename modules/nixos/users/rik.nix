@@ -34,8 +34,8 @@
   # since the group sets no gid), so a future reinstall can't shuffle it.
   users.groups.rik.gid = 986;
 
-  # 0750, not 0755: with 0755, guest could read everything not explicitly
-  # closed off. Group rik has only rik in it, so this shuts out every other
+  # 0750, not 0755: with 0755, any other account could read everything
+  # not explicitly closed off. Group rik has only rik in it, so this shuts out every other
   # account. Nothing needs to get in: the system services that use this
   # directory (nightly-upgrade, nh, backups) run as root or as rik.
   # tmpfiles also resets the mode at boot and on activation, so a stray

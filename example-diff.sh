@@ -122,7 +122,7 @@ run() { # program
   local mine=assets/$user/$p.toml
   if [[ $p == umbriel && ! -f $mine ]]; then
     mine=$(nix build --no-link --print-out-paths --impure --expr \
-      "(builtins.getFlake (toString ./.)).homeConfigurations.$user.config.xdg.configFile.\"umbriel/config.toml\".source")
+      "(builtins.getFlake (toString ./.)).nixosConfigurations.$(hostname -s).config.home-manager.users.$user.xdg.configFile.\"umbriel/config.toml\".source")
   fi
   [[ -f $mine ]] || { echo "no $mine" >&2; exit 1; }
   if [[ $p == noctalia ]]; then

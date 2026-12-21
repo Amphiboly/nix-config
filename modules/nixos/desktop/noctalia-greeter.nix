@@ -40,8 +40,7 @@ in {
     settings = {
       auth.allow_empty_password = true;
       # The greeter doesn't remember the last user; without a default it
-      # opens the picker, alphabetical, so on guest. guest is still in the
-      # list.
+      # opens the user picker. rik is the only user.
       user.default = "rik";
     };
   };

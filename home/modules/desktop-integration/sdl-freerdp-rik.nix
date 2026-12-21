@@ -15,8 +15,7 @@
 # libvirt's NAT network. The guest isn't started with the laptop: start it
 # in virt-manager first. The user is the guest's local profile name, the
 # password the Microsoft account's. Unconditional: this repo builds only
-# nostrum (no per-host conditionals), and the module must not read
-# osConfig, which is null in the standalone homeConfigurations.
+# nostrum (no per-host conditionals).
 {
   config,
   lib,

@@ -1,7 +1,7 @@
 # modules/nixos/system-environment.nix
 #
-# Core system-wide environment: variables and tools that do no harm to a
-# guest. Merges what used to be split across the root shell-environment.nix,
+# Core system-wide environment: variables and tools for every user.
+# Merges what used to be split across the root shell-environment.nix,
 # configuration.nix, and an inline block in flake.nix.
 {pkgs, ...}: {
   environment.sessionVariables = {

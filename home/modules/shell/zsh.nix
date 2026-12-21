@@ -1,8 +1,8 @@
 # home/modules/shell/zsh.nix
 #
 # Enablement only: completion/autosuggestion/history UX that's good for any
-# user. No aliases, keybindings, or workflow functions — see zsh-rik.nix or
-# zsh-guest.nix for those.
+# user. No aliases, keybindings, or workflow functions — see zsh-rik.nix
+# for those.
 {pkgs, ...}: {
   home.packages = with pkgs; [
     zsh-completions

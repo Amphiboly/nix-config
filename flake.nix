@@ -122,13 +122,12 @@
 
   outputs = {
     nixpkgs,
-    home-manager,
     nur,
     ...
   } @ inputs: let
     system = "x86_64-linux";
-    # Instantiated once, correctly (with the NUR overlay applied), and reused
-    # by every standalone home-manager output below.
+    # Instantiated once (with the NUR overlay applied), for the packages
+    # output below.
     pkgs = import nixpkgs {
       inherit system;
       config.allowUnfree = true;
@@ -209,28 +208,6 @@
         # there's no git (e.g. a path: build of a Syncthing copy).
         {system.configurationRevision = inputs.self.rev or inputs.self.dirtyRev or null;}
       ];
-    };
-
-    # Standalone per-user configs: `home-manager switch --flake .#<user>`
-    # applies without sudo or a system rebuild, for users (like guest) who
-    # shouldn't need wheel access just to tweak their own home config.
-    homeConfigurations = let
-      mkHome = homeModule:
-        home-manager.lib.homeManagerConfiguration {
-          inherit pkgs;
-          extraSpecialArgs = {
-            inherit inputs;
-            osConfig = null; # only set when integrated via nixosModules.home-manager
-          };
-          modules = [
-            inputs.sops-nix.homeManagerModules.sops
-            {systemd.user.startServices = "sd-switch";}
-            homeModule
-          ];
-        };
-    in {
-      rik = mkHome ./home.nix;
-      guest = mkHome ./home-guest.nix;
     };
 
     packages.${system} = {

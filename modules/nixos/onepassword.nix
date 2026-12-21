@@ -20,7 +20,7 @@ _: {
   programs._1password-gui = {
     enable = true;
     # Users permitted by the polkit policy to use the browser/system
-    # integration. guest deliberately absent.
+    # integration.
     polkitPolicyOwners = ["rik"];
   };
 
