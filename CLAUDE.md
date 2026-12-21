@@ -22,7 +22,7 @@
   render-offload only (`nvidia-offload <cmd>`), NVIDIA open kernel modules
   from `nvidiaPackages.stable`, fine-grained runtime D3 so it sits in D3cold
   when idle. TLP must leave the GPU and its root port (00:06.0) on
-  `auto`; see `modules/nixos/dgpu.nix`.
+  `auto`; see `modules/nixos/dgpu-a500.nix`.
 - Disk: managed by disko: LUKS around btrfs, unlocked at boot by TPM2 + PIN
   (PCR 7, so it depends on Secure Boot), with the passphrase and a recovery
   key as fallbacks; all three are in 1Password. The initrd is systemd-based
@@ -104,7 +104,7 @@ mode and dies looking for `<nixos-config>`.
   `fprintd-verify`.
 - NVIDIA: don't add nouveau back or set udev runtime-PM rules for the GPU;
   TLP overrides udev. Runtime PM for the card goes through TLP's
-  `RUNTIME_PM_ENABLE` in `dgpu.nix`.
+  `RUNTIME_PM_ENABLE` in `dgpu-a500.nix`.
 - 1Password: installed via `programs._1password{,-gui}`, not `home.packages` —
   the GUI needs a setuid browser-support helper and a polkit policy. It also
   owns the SSH agent; `services.gnome.gcr-ssh-agent` is deliberately disabled.

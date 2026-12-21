@@ -13,7 +13,7 @@ _: {
     # Hardware & Platform
     ./hardware-configuration.nix
     ./laptop-configuration.nix
-    ../../modules/nixos/dgpu.nix # RTX A500, render offload only
+    ../../modules/nixos/dgpu-a500.nix # RTX A500, render offload only
 
     # Disk layout (disko), LUKS unlocked by TPM2 + PIN
     ./disko-config.nix

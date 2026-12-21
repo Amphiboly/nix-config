@@ -33,7 +33,7 @@ Nothing here has run on nostrum under NixOS yet. Each item is a check for the
 first days (also in `~/Projects/manage/nostrum/conversion-plan.md`, phase 5).
 
 ### NVIDIA RTX A500: offload and runtime D3
-- **Where:** `modules/nixos/dgpu.nix`
+- **Where:** `modules/nixos/dgpu-a500.nix`
 - **Check:** `nvidia-smi`; `nvidia-offload glxinfo -B` names the A500;
   with the GPU idle, `/proc/driver/nvidia/gpus/*/power` says runtime D3
   enabled and `/sys/bus/pci/devices/0000:01:00.0/power_state` reads
@@ -45,7 +45,7 @@ first days (also in `~/Projects/manage/nostrum/conversion-plan.md`, phase 5).
   in an empty nullfs root, so the driver's `nv-probe` kthread can't open
   the GPU's sysfs `config` file and silently disables runtime D3
   (NVIDIA/open-gpu-kernel-modules#1507). Fixed for 620.73.04 with the
-  community patch from #1512 in `dgpu.nix`; D3cold confirmed after a
+  community patch from #1512 in `dgpu-a500.nix`; D3cold confirmed after a
   reboot the same day.
 - **2026-12-13:** nixpkgs ships 620.85.02, which has NVIDIA's fix. Running
   it unpatched since the 2026-12-12 boot: `Enabled (fine-grained)`,
@@ -97,7 +97,7 @@ first days (also in `~/Projects/manage/nostrum/conversion-plan.md`, phase 5).
   package C-states at idle; a 7.3.x regression.
 - **Next freeze:** `sudo ls -l /var/lib/systemd/pstore/`. A record →
   read the backtrace. No record → below the kernel (firmware/PCIe/SoC);
-  then the first test is dropping `RUNTIME_PM_ENABLE` in `dgpu.nix`.
+  then the first test is dropping `RUNTIME_PM_ENABLE` in `dgpu-a500.nix`.
 - **2026-12-02, second freeze (deliberate test):** booted 13:33, left at
   the greeter (no login), on the brick. Last scrape **18:13:59**; the
   journal's last entry 18:07:35, nothing unusual. **pstore empty** with
@@ -208,7 +208,7 @@ can be rechecked after big upstream changes.
 | `.rdp` MIME type shipped as a package, because nothing runs update-mime-database on `~/.local/share/mime` | `home/modules/desktop-integration/sdl-freerdp.nix` | — |
 | greetd's command set by hand with `XDG_DATA_DIRS` = session dirs, because the nixpkgs noctalia-greeter module doesn't pass them and the greeter finds no sessions | `modules/nixos/desktop/noctalia-greeter.nix` | NixOS/nixpkgs#582861 is fixed |
 | `gcr-ssh-agent` disabled so 1Password owns `SSH_AUTH_SOCK` | `modules/nixos/onepassword.nix` | — |
-| TLP `RUNTIME_PM_ENABLE` for the GPU and its root port, because TLP's profile writes override udev's runtime-PM rules | `modules/nixos/dgpu.nix` | TLP's default driver denylist covers nvidia |
+| TLP `RUNTIME_PM_ENABLE` for the GPU and its root port, because TLP's profile writes override udev's runtime-PM rules | `modules/nixos/dgpu-a500.nix` | TLP's default driver denylist covers nvidia |
 | ConTeXt LMTX wrappers avoid `exec -a` (luametatex finds its root by its own path) | `pkgs/context-lmtx/default.nix` | — |
 
 ## 6. Known limitations and gotchas

@@ -1,4 +1,4 @@
-# modules/nixos/dgpu.nix
+# modules/nixos/dgpu-a500.nix
 #
 # The NVIDIA RTX A500 Laptop GPU (GA107GLM, Ampere, 4 GB, 0000:01:00.0,
 # behind PCIe root port 00:06.0). The Intel Iris Xe (00:02.0, i915) drives
