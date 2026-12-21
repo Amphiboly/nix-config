@@ -17,7 +17,6 @@
     ./home/modules/unix-tools/gen-diff.nix
     ./home/modules/unix-tools/python.nix
     ./home/modules/unix-tools/claude-code.nix
-    ./home/modules/unix-tools/claude-code-rik.nix
     ./home/modules/shell/zsh.nix
     ./home/modules/shell/zsh-rik.nix
     ./home/modules/shell/starship.nix
