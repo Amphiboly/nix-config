@@ -8,14 +8,19 @@
 {
   config,
   lib,
+  osConfig,
   ...
 }: let
   vimGuiFont = "${lib.replaceStrings [" "] ["\\ "] config.theme.font.mono}:h${toString config.theme.font.monoSize}";
 in {
   home.sessionVariables.EDITOR = "vim";
 
-  # nixd evaluates this repo for nixpkgs, NixOS and Home Manager options.
-  editors.vim.nixd.flake = "${config.home.homeDirectory}/Projects/nostrum/nostrum-config";
+  # nixd evaluates this repo for nixpkgs, NixOS and Home Manager options,
+  # as this host's configuration.
+  editors.vim.nixd = {
+    flake = osConfig.local.repo;
+    host = osConfig.networking.hostName;
+  };
 
   programs.vim.extraConfig = ''
     " .tex files without telltale first lines are ConTeXt, not plain TeX

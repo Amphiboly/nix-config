@@ -1,12 +1,12 @@
 # modules/nixos/nix-settings.nix
-_: {
+{config, ...}: {
   # Disable native GC to avoid conflicts with nh
   nix.gc.automatic = false;
 
   # Enable nh helper
   programs.nh = {
     enable = true;
-    flake = "/home/rik/Projects/nostrum/nostrum-config";
+    flake = config.local.repo;
 
     # Optional: Automated periodic garbage collection
     clean = {

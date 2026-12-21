@@ -66,7 +66,7 @@
   pkgs,
   ...
 }: let
-  repo = "/home/rik/Projects/nostrum/nostrum-config";
+  inherit (config.local) repo;
   user = "rik";
   host = config.networking.hostName;
   # Delivered as rik+<host>-build@panix.com, which procmail sorts on. The

@@ -30,8 +30,9 @@
   # ~/.local/state/noctalia/settings.toml, which overrides both.
   #
   # The values that name the machine (the nix-monitor update button, the
-  # nix-status widget's flake) come from the hostname, not the asset, so the
-  # asset is the same for datum and nostrum and a cherry-pick between
+  # nix-status widget's flake) come from the system config (local.repo and
+  # the host name), not the asset, so the asset is the same for datum and
+  # nostrum and a cherry-pick between
   # datum-config and nostrum-config can't carry one host's paths to the
   # other (it did on 2026-12-10, through a re-export on nostrum whose live
   # settings came from datum's home). A re-export brings them back into the
@@ -44,7 +45,7 @@
   # Noctalia rescales them to each output's logical size by itself.)
   programs.noctalia.settings = let
     host = osConfig.networking.hostName;
-    flakeDir = "${config.home.homeDirectory}/Projects/${host}/${host}-config";
+    flakeDir = osConfig.local.repo;
   in
     lib.recursiveUpdate
     (builtins.fromTOML (builtins.readFile ../../../assets/rik/noctalia.toml))

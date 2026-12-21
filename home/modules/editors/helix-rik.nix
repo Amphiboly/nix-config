@@ -10,9 +10,9 @@
 # processes, which makes them reload config, so open editors follow palette
 # changes. Until Noctalia first renders the file, helix falls back to its
 # default theme with a warning.
-{config, ...}: let
-  flake = ''(builtins.getFlake "${config.home.homeDirectory}/Projects/nostrum/nostrum-config")'';
-  os = "${flake}.nixosConfigurations.nostrum";
+{osConfig, ...}: let
+  flake = ''(builtins.getFlake "${osConfig.local.repo}")'';
+  os = "${flake}.nixosConfigurations.${osConfig.networking.hostName}";
 in {
   # Same expressions as vim's nixd settings (vim.nix): nixpkgs, NixOS and
   # Home Manager option completion from this repo.

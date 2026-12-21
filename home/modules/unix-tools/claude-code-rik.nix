@@ -6,11 +6,11 @@
 # in the same file, apply normally. Server definitions belong in
 # ~/.claude.json (user scope) or <repo>/.mcp.json (project scope); mcp-nixos
 # is wired up in the checked-in .mcp.json at the repo root.
-_: {
+{osConfig, ...}: {
   home.file.".claude/settings.local.json".text = builtins.toJSON {
     permissions = {
       allow = [
-        "Read(//home/rik/Projects/nostrum/nostrum-config/**)"
+        "Read(/${osConfig.local.repo}/**)"
         "Read(//nix/store/**)"
         "WebSearch"
         "Bash(v4l2-ctl --list-devices)"
