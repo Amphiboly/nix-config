@@ -26,7 +26,25 @@
 # (tested 2026-11-03: the key reached the remote session with no toggle,
 # and scaling, resize and Ctrl+Alt+Return all still worked). The x11
 # fallback covers running it without a Wayland display.
-{pkgs, ...}: let
+#
+# Hotkeys for sdl-freerdp (the SDL3 FreeRDP client). It has no floatbar —
+# /floatbar is parsed by the shared FreeRDP cmdline code but ignored by the
+# SDL client — so window control is keyboard-only. Every hotkey is
+# SDL_KeyModMask + one key; options and their defaults are listed under
+# CONFIGURATION FILE in sdl-freerdp(1).
+#
+# Also a connection profile and launcher for 5CD-RACK. The name resolves
+# through Tailscale MagicDNS; RDP to its LAN address is firewalled.
+#
+# nostrum's Windows 11 guest has its own profile, in rdp-nostrum11-rik.nix
+# (imported by hosts/nostrum/home.nix only).
+{
+  config,
+  pkgs,
+  ...
+}: let
+  profileDir = "${config.xdg.configHome}/freerdp";
+
   newWorkspace = pkgs.writeShellApplication {
     name = "sdl-freerdp-new-workspace";
     # umbriel and sdl-freerdp are system packages, found via PATH.
@@ -63,15 +81,46 @@ in {
   ];
 
   xdg = {
-    # Handler only: run without a file, sdl-freerdp has nothing to connect
-    # to, so keep it out of the launcher.
-    desktopEntries.sdl-freerdp = {
-      name = "FreeRDP";
-      exec = "sdl-freerdp-new-workspace %f";
-      icon = "network-server";
-      mimeType = ["application/x-rdp"];
-      noDisplay = true;
+    configFile = {
+      "freerdp/sdl-freerdp.json".text = builtins.toJSON {
+        # Default is Right Shift alone.
+        SDL_KeyModMask = ["KMOD_LCTRL" "KMOD_LALT"];
+        # Default D. Left at their defaults: Return (fullscreen), M (minimize),
+        # R (resizeable), G (keyboard/mouse grab).
+        SDL_Disconnect = "SDL_SCANCODE_Q";
+      };
+
+      # No password stored; sdl-freerdp prompts for it.
+      "freerdp/5cd-rack.rdp".text = ''
+        full address:s:5CD-RACK
+        username:s:5CD-RACK\5CD
+        dynamic resolution:i:1
+        redirectclipboard:i:1
+        desktopscalefactor:i:100
+      '';
     };
+
+    desktopEntries = {
+      # Handler only: run without a file, sdl-freerdp has nothing to connect
+      # to, so keep it out of the launcher.
+      sdl-freerdp = {
+        name = "FreeRDP";
+        exec = "sdl-freerdp-new-workspace %f";
+        icon = "network-server";
+        mimeType = ["application/x-rdp"];
+        noDisplay = true;
+      };
+
+      "5cd-rack" = {
+        name = "5CD-RACK";
+        genericName = "Remote Desktop";
+        # The wrapper above: opens on an empty workspace.
+        exec = "sdl-freerdp-new-workspace ${profileDir}/5cd-rack.rdp";
+        icon = "network-server";
+        categories = ["Network" "RemoteAccess"];
+      };
+    };
+
     mimeApps.defaultApplications."application/x-rdp" = ["sdl-freerdp.desktop"];
   };
 }

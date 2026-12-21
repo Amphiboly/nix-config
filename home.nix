@@ -51,7 +51,6 @@
     ./home/modules/desktop-integration/umbriel-rik.nix
     ./home/modules/desktop-integration/umbriel-effects-rik.nix
     ./home/modules/desktop-integration/sdl-freerdp.nix
-    ./home/modules/desktop-integration/sdl-freerdp-rik.nix
   ];
 
   home = {
