@@ -20,7 +20,7 @@
   services = {
     # Battery state for Noctalia and the critical-battery action
     # (PercentageAction/CriticalPowerAction), and the history that
-    # KNOWN-ISSUES.md section 1 reads.
+    # docs/known-issues-datum.md section 1 reads (datum's battery packs).
     upower.enable = true;
 
     # Secret Service provider (gnome-keyring over KWallet, 2026-10-27), and

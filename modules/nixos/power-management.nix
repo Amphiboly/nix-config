@@ -54,7 +54,7 @@
     # defaults (warn at 5%, act at 2%) are too late for this pack: on the
     # BTI YB06XL's first full discharge (2026-11-08) its protection circuit
     # cut the power at a reported 3% (8.96 V under a 2.9 A load), before
-    # upower's action fired. See KNOWN-ISSUES.md section 1. 5% leaves room
+    # upower's action fired. See docs/known-issues-datum.md, section 1. 5% leaves room
     # for the gauge being a few points high near empty, for about 20
     # minutes of runtime. The action itself stays HybridSleep, which logind
     # reports as unavailable here (no disk swap, only zram), so upower

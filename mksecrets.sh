@@ -4,8 +4,8 @@
 # Encrypts the plaintext staging files into the repo:
 #   ../secrets.dec/<name>.yaml  ->  secrets/<name>.yaml
 # for every <name>.yaml in the staging directory, each under its own
-# creation rule in .sops.yaml (sops refuses a file that has none). Here
-# that's common.yaml and nostrum.yaml.
+# creation rule in .sops.yaml (sops refuses a file that has none): on
+# nostrum, common.yaml, nostrum.yaml and datum.yaml.
 #
 # The plaintext is read where it is, never copied into the repo, and each
 # output is replaced only once its encryption has succeeded. Every run
@@ -30,7 +30,7 @@ if ! command -v sops >/dev/null; then
   exec nix shell nixpkgs#sops -c bash "$0" "$@"
 fi
 
-REPO=${REPO:-$HOME/Projects/nostrum/nostrum-config}
+REPO=${REPO:-$HOME/Projects/nix/nix-config}
 STAGE=$(dirname "$REPO")/secrets.dec
 
 die() {

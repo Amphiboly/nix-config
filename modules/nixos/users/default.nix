@@ -29,7 +29,7 @@ _: {
   #         nix shell nixpkgs#sops -c \
   #         sops set secrets/nostrum.yaml '["rik-password-hash"]' "\"$hash\""
   #     then commit secrets/nostrum.yaml, and put the same hash in the
-  #     plaintext staging copy (../secrets.dec/nostrum.yaml), or the next
+  #     plaintext staging copy (~/Projects/nix/secrets.dec/<host>.yaml), or the next
   #     mksecrets run puts the old one back. Each host has its own
   #     password, in secrets/<host>.yaml.
   #  2. `nh os switch .`. The new password is live everywhere a password

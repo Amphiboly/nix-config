@@ -11,7 +11,7 @@
     # only the package cupsd runs keeps the rest of the system (GTK, Qt, ...)
     # on the cached libcups; the bug is server-side only. Drop this once
     # nixpkgs has 2.4.21 or carries the patches; the nightly report flags
-    # that (patchPins in nightly-upgrade.nix). KNOWN-ISSUES.md section 2.
+    # that (patchPins in nightly-upgrade.nix). docs/known-issues.md section 1.
     package = pkgs.cups.overrideAttrs (old: {
       patches =
         (old.patches or [])

@@ -15,14 +15,19 @@ fontsize: 11pt
 pagenumbering: location=margin
 ...
 
-> **On nostrum, this is history.** It records how impermanence was built up
-> on datum in stages (2026-11-09 to 11-11), and code comments here still
-> point at it for the reasoning. nostrum had impermanence from its first
-> boot: `modules/nixos/impermanence.nix` is the current truth, with the
-> options under `nostrum.impermanence`. Differences from what follows:
-> Gaze's paths (`/var/lib/gaze`, `/var/cache/gaze`) are not preserved, and
-> `/var/lib/fprint` is (the fingerprint reader); there is no guest account;
-> the stage-by-stage steps were never run on nostrum.
+> **This is history.** It records how impermanence was built up on datum
+> in stages (2026-11-09 to 11-11), and code comments still point at it for
+> the reasoning. nostrum had impermanence from its first boot; since the
+> merge (2026-12-21) both hosts run the same `modules/nixos/impermanence.nix`,
+> which is the current truth, with its options under `local.impermanence`
+> (set in `hosts/common.nix`). A feature module with state of its own adds
+> it through `local.stateDirectories` (`modules/nixos/local.nix`): that is
+> how Gaze's paths (`/var/lib/gaze`, `/var/cache/gaze`, from
+> `facial-auth.nix`, datum only) and `/var/lib/fprint` (`fingerprint.nix`,
+> nostrum only) get preserved and backed up. There is no guest account any
+> more (removed 2026-12-21). Option names below use today's names
+> (`local.impermanence.*`; first `datum.`, then `nostrum.`), and "the host
+> file" is now `hosts/common.nix`.
 
 # Goal
 
@@ -210,7 +215,7 @@ What was done:
 1. Flake input `preservation` (github:nix-community/preservation, no
    inputs of its own), imported in `hosts/datum/default.nix`.
 2. `modules/nixos/impermanence.nix` with the preserve list and a
-   `nostrum.impermanence.enable` option, set in the host file. The
+   `local.impermanence.enable` option, set in the host file. The
    `wipe` option comes with stage 3, where it has something to switch.
 3. rustic's cache moved to `/var/cache/rustic` first (backups.nix,
    24c2640), so `/root` holds nothing to preserve. Persisting
@@ -261,7 +266,7 @@ preservation's own rules, journal history intact. The code differs from the
 sketch below in a few ways; `modules/nixos/impermanence.nix` is the
 reference:
 
-- The option is `nostrum.impermanence.wipe`, set in `hosts/datum/default.nix`.
+- The option is `local.impermanence.wipe`, set in `hosts/datum/default.nix`.
 - The unit names its old roots in UTC (`@-YYYYmmddTHHMMSSZ`) and fails
   safe: nothing requires it, and if creating the new @ fails it moves the
   old one back, so a failed wipe boots the old root.
@@ -280,7 +285,7 @@ and caches, which is what the next wipe should throw away.
 
 ## The original sketch
 
-The initrd unit, enabled by `nostrum.impermanence.wipe`. It is ordered after
+The initrd unit, enabled by `local.impermanence.wipe`. It is ordered after
 the LUKS unlock and before `/sysroot` is mounted:
 
     boot.initrd.systemd.services.rollback-root = {
@@ -352,7 +357,7 @@ the passphrase):
 then boot a generation without the wipe. The initrd emergency shell is
 locked, so don't count on it.
 
-Revert: set `nostrum.impermanence.wipe = false`. Preservation keeps working
+Revert: set `local.impermanence.wipe = false`. Preservation keeps working
 without the wipe.
 
 # Stage 4: backups and cleanup (done 2026-11-11)

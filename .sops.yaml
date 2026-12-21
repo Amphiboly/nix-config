@@ -8,11 +8,11 @@
 #   secrets/datum.yaml    datum only (hosts/datum/secrets.nix)
 # So neither host can decrypt the other's own file.
 #
-# Plaintext is staged outside the repo in ../secrets.dec/<name>.yaml (not
-# synced by Syncthing); mksecrets encrypts each into secrets/<name>.yaml.
-# nostrum's staging has common.yaml and nostrum.yaml. datum.yaml's
-# plaintext stays on datum (~/Projects/datum/secrets.dec), so mksecrets
-# here leaves secrets/datum.yaml alone (and says so).
+# Plaintext is staged outside the repo, on nostrum, in
+# ../secrets.dec/<name>.yaml (~/Projects/nix/secrets.dec; not synced by
+# Syncthing); mksecrets encrypts each into secrets/<name>.yaml. Since
+# 2026-12-21 it holds all three files: datum's datum.yaml came over from
+# datum's old staging (~/Projects/datum/secrets.dec) when the repo moved.
 #
 # Each private key is sops-nix's /var/lib/sops/age/keys.txt on its host
 # (persisted under /persist). nostrum's is also in 1Password, "SOPS Age

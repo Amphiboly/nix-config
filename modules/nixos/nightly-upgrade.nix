@@ -109,7 +109,7 @@
   # can be checked against the new release and most likely dropped. (If
   # nixpkgs picks up the same patch without a version bump, the build fails
   # on the doubly applied patch instead, and the failure alert says so.)
-  # Keep in step with KNOWN-ISSUES.md section 2.
+  # Keep in step with docs/known-issues.md section 1.
   patchPins = {
     cups = "2.4.20"; # OpenPrinting/cups#1751, printing.nix
   };

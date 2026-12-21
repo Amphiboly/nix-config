@@ -17,7 +17,7 @@
 #
 # Runtime D3 was broken on Linux 7.3 with driver 620.73.04
 # (NVIDIA/open-gpu-kernel-modules#1507) and patched locally until 620.85.02
-# fixed it (2026-12-13); history in KNOWN-ISSUES.md section 1.
+# fixed it (2026-12-13); history in docs/known-issues-nostrum.md section 1.
 {config, ...}: {
   # Selects the nvidia driver (the NixOS module keys off this list even on
   # a Wayland-only system); modesetting stays first for the Intel side.

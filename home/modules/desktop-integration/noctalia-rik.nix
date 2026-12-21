@@ -32,9 +32,8 @@
   # The values that name the machine (the nix-monitor update button, the
   # nix-status widget's flake) come from the system config (local.repo and
   # the host name), not the asset, so the asset is the same for datum and
-  # nostrum and a cherry-pick between
-  # datum-config and nostrum-config can't carry one host's paths to the
-  # other (it did on 2026-12-10, through a re-export on nostrum whose live
+  # nostrum and can't carry one host's paths to the other (a cherry-pick
+  # between the two old repos did, on 2026-12-10, through a re-export on nostrum whose live
   # settings came from datum's home). A re-export brings them back into the
   # asset; delete them there again, though these win either way.
   #

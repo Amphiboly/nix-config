@@ -13,7 +13,7 @@
   options.local = {
     repo = lib.mkOption {
       type = lib.types.nullOr lib.types.str;
-      default = "/home/rik/Projects/nostrum/nostrum-config";
+      default = "/home/rik/Projects/nix/nix-config";
       description = ''
         Absolute path of this flake's working copy, on the machine that
         manages it (nostrum); null on a host without one (datum, deployed

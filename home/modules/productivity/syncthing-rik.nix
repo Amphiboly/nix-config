@@ -50,9 +50,9 @@ in {
         # instead of an in-tree .git). Same reasoning as .git above.
         "/git"
 
-        # Plaintext sops staging (datum/secrets.dec, nostrum/secrets.dec):
-        # each machine edits only its own secrets, so the plaintext never
-        # leaves the machine (decided 2026-11-28).
+        # Plaintext sops staging (~/Projects/nix/secrets.dec, on nostrum since
+        # the merge; datum/secrets.dec and nostrum/secrets.dec before):
+        # plaintext never goes through Syncthing (decided 2026-11-28).
         "**/secrets.dec"
 
         # Nix build outputs and dev-shell caches
