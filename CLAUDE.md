@@ -188,11 +188,9 @@ without `deploy-target.nix`), switch it from GitHub on datum itself:
   Manager modules. Home Manager runs only as the NixOS module, for rik
   (the standalone `homeConfigurations` went with the guest account on
   2026-12-21), so a home change needs a system rebuild (or a deploy, for
-  datum). Passwords: `users.mutableUsers = false`, so they are
+  datum). Home Manager modules may read `osConfig` (`local.*`, the host
+  name); they aren't meant to work outside this flake. Passwords: `users.mutableUsers = false`, so they are
   admin-managed sops hashes; see `modules/nixos/users/default.nix`.
-- Decoupling: Home Manager modules should remain extractable and usable
-  independently of `nixosConfigurations`. (Loosely held: the -rik modules
-  read `osConfig`; merge plan phase 7 revisits this.)
 
 # Architectural Rules
 
