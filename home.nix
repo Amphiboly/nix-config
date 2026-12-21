@@ -27,7 +27,6 @@
     ./home/modules/editors/helix.nix
     ./home/modules/browsers/firefox.nix
     ./home/modules/browsers/zen.nix
-    ./home/modules/browsers/zen-rik.nix
     ./home/modules/media/mpv.nix
     ./home/modules/media/tera.nix
     ./home/modules/productivity/maud.nix
