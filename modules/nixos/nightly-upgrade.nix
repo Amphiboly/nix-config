@@ -38,7 +38,7 @@
 #   report goes to the same address (decided 2026-10-18: more mail is
 #   fine, procmail files it): the inputs that moved, then nvd's package
 #   and closure-size diff against the previous boot generation (what
-#   tonight added) and, when nostrum hasn't been rebooted since an earlier
+#   tonight added) and, when the host hasn't been rebooted since an earlier
 #   staging, against the running system too (everything the next reboot
 #   brings).
 # - Pinned inputs (added 2026-11-23): `nix flake update` never moves them,
@@ -68,10 +68,11 @@
 }: let
   repo = "/home/rik/Projects/nostrum/nostrum-config";
   user = "rik";
-  # Delivered as rik+nostrum-build@panix.com, which procmail sorts on. The
+  host = config.networking.hostName;
+  # Delivered as rik+<host>-build@panix.com, which procmail sorts on. The
   # failure alert (status-email-alert@, backups.nix) routes this unit to the
   # same address. Sender stays rik@panix.com: panix rejects a mismatched one.
-  mailTo = "nostrum-build@rik.users.panix.com";
+  mailTo = "${host}-build@rik.users.panix.com";
   mailFrom = "rik@panix.com";
 
   # Temporary pins that wait on a nixpkgs PR: input name -> PR number.
@@ -118,7 +119,7 @@
     # headers. A failed send is logged, never fatal: the night's work is
     # already done by the time it's reported.
     send_mail() {
-      { printf 'From: nostrum systemd <%s>\nTo: %s\nSubject: [nostrum] %s\n\n' \
+      { printf 'From: ${host} systemd <%s>\nTo: %s\nSubject: [${host}] %s\n\n' \
           "${mailFrom}" "${mailTo}" "$1"
         cat
       } | msmtp --account=default ${mailTo} || echo "warning: mail not sent"
@@ -127,7 +128,7 @@
     skip() {
       echo "SKIPPED: $1"
       send_mail "nightly update skipped: $1" <<EOF
-    The nightly flake update on nostrum did not run: $1.
+    The nightly flake update on ${host} did not run: $1.
     Nothing was changed. Once the cause is dealt with (for uncommitted
     work: commit or stash), either wait for tomorrow night or run:
     sudo systemctl start nixos-nightly-upgrade.service
@@ -135,7 +136,7 @@
       exit 0
     }
 
-    systemd-ac-power || skip "nostrum is on battery"
+    systemd-ac-power || skip "${host} is on battery"
 
     branch=$(git_ symbolic-ref --short HEAD 2>/dev/null || echo "(detached)")
     [ "$branch" = main ] || skip "repo is on $branch, not main"
@@ -330,7 +331,7 @@
       subject="$subject; pinned inputs need a look"
     fi
     {
-      echo "Nightly flake update on nostrum, $(date '+%F %R')."
+      echo "Nightly flake update on ${host}, $(date '+%F %R')."
       echo
       echo "Built:  $out"
       if [ "$prev" = "$out" ]; then

@@ -13,7 +13,7 @@
 # version: unit name and the last few log lines.
 #
 # Reach: ntfy.gb.reubrik.net resolves to the proxy's LAN address
-# (192.168.5.44). nostrum doesn't accept Tailscale subnet routes (RouteAll is
+# (192.168.5.44). The laptops don't accept Tailscale subnet routes (RouteAll is
 # off), so away from home the POST fails and only the mail gets through.
 #
 # Auth: the publish token (from 1Password) is the sops secret
@@ -24,6 +24,7 @@
   ...
 }: let
   url = "https://ntfy.gb.reubrik.net/homelab-alerts";
+  host = config.networking.hostName;
   tokenFile = config.sops.secrets."ntfy-publish-token".path;
 in {
   systemd.services."status-ntfy-alert@" = {
@@ -52,10 +53,10 @@ in {
         # the nightly mail covers it, so it stays quiet.
         case "$UNIT" in
           btrbk-local.service | rustic-atomic-backup.service | rustic-prune.service)
-            PRIORITY=4 TAGS=rotating_light,nostrum,backup ;;
+            PRIORITY=4 TAGS=rotating_light,${host},backup ;;
           nixos-nightly-upgrade.service)
-            PRIORITY=3 TAGS=warning,nostrum,build ;;
-          *) PRIORITY=4 TAGS=warning,nostrum ;;
+            PRIORITY=3 TAGS=warning,${host},build ;;
+          *) PRIORITY=4 TAGS=warning,${host} ;;
         esac
 
         # The header goes in through a process substitution, not -H on the

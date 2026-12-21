@@ -3,8 +3,8 @@
 # Merges what used to be split (and partly duplicated) across the root
 # networking.nix and configuration.nix into one definition.
 _: {
+  # hostName is set per host, in hosts/<name>/default.nix.
   networking = {
-    hostName = "nostrum";
     networkmanager.enable = true;
 
     firewall = {

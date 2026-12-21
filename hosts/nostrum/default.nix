@@ -105,6 +105,8 @@
     wipe = true;
   };
 
+  networking.hostName = "nostrum";
+
   # nostrum prunes the shared backup repo (since its cutover, 2026-12-10).
   local.backups.prune = true;
 
