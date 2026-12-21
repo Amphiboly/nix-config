@@ -1,8 +1,8 @@
 # modules/nixos/build-host.nix
 #
-# nostrum as datum's remote builder (the client side is datum-config's
+# nostrum as datum's remote builder (the client side is
 # remote-builder.nix). datum's nix-daemon connects over ssh-ng with a
-# dedicated passphrase-less key (secrets/datum.yaml in datum-config,
+# dedicated passphrase-less key (secrets/datum.yaml,
 # `nostrum-builder-ssh-key`).
 #
 # It logs in as its own user, nixremote, not as rik: ssh-ng needs the remote
@@ -11,8 +11,8 @@
 # nothing but speak the Nix daemon protocol: the only key it accepts is
 # restricted to `nix-daemon --stdio`, with no shell, forwarding or pty.
 #
-# datum-config's remote-builder.nix must use sshUser = "nixremote" once this
-# nostrum is live (it used rik on Fedora nostrum).
+# remote-builder.nix connects as sshUser = "nixremote" (it used rik on
+# Fedora nostrum, until 2026-12-10).
 {
   config,
   pkgs,
