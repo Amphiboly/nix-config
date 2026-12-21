@@ -22,6 +22,6 @@ _: {
   # The panel is an LCD, where pure black gains nothing.
   programs.noctalia.settings.theme.pure_black_dark = false;
 
-  # Syncthing (syncthing-rik.nix): ~/Projects and ~/Documents with nostrum.
+  # Syncthing (syncthing.nix): ~/Projects and ~/Documents with nostrum.
   local.syncthing.peers = ["nostrum"];
 }

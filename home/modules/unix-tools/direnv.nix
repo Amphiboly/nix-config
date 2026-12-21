@@ -6,7 +6,7 @@
 # `use flake`/`use nix` for .envrc and caches the result in .direnv/, so
 # entering a folder is instant until flake.nix or flake.lock changes; the
 # cache also keeps the shell's store paths alive across garbage
-# collection. Syncthing ignores .direnv (syncthing-rik.nix).
+# collection. Syncthing ignores .direnv (syncthing.nix).
 #
 # The zsh hook comes from Home Manager's default shell integration.
 #

@@ -31,6 +31,6 @@ _: {
   # nothing from it.)
   programs.noctalia.settings.theme.pure_black_dark = true;
 
-  # Syncthing (syncthing-rik.nix): ~/Projects and ~/Documents with datum.
+  # Syncthing (syncthing.nix): ~/Projects and ~/Documents with datum.
   local.syncthing.peers = ["datum"];
 }
