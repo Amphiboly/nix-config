@@ -10,13 +10,18 @@
 # processes, which makes them reload config, so open editors follow palette
 # changes. Until Noctalia first renders the file, helix falls back to its
 # default theme with a warning.
-{osConfig, ...}: let
+{
+  lib,
+  osConfig,
+  ...
+}: let
   flake = ''(builtins.getFlake "${osConfig.local.repo}")'';
   os = "${flake}.nixosConfigurations.${osConfig.networking.hostName}";
 in {
   # Same expressions as vim's nixd settings (vim.nix): nixpkgs, NixOS and
-  # Home Manager option completion from this repo.
-  programs.helix.languages.language-server.nixd.config.nixd = {
+  # Home Manager option completion from this repo. Left out on a host
+  # without the repo (local.repo null): nixd runs on its defaults there.
+  programs.helix.languages.language-server.nixd.config.nixd = lib.mkIf (osConfig.local.repo != null) {
     nixpkgs.expr = "import ${flake}.inputs.nixpkgs { }";
     options = {
       nixos.expr = "${os}.options";

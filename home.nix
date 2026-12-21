@@ -1,5 +1,10 @@
 # ~/Projects/datum-config/home.nix
-{pkgs, ...}: {
+{
+  lib,
+  osConfig,
+  pkgs,
+  ...
+}: {
   imports = [
     ./home/modules/theme/fonts.nix
     ./home/modules/unix-tools/git.nix
@@ -66,12 +71,13 @@
   # =========================================================================
   # Rik-specific one-off scripts (not a shared category, so it stays here)
   # =========================================================================
-  home.packages = with pkgs; [
+  # mksecrets only where the repo is (local.repo).
+  home.packages = lib.optional (osConfig.local.repo != null) (
     # No runtimeInputs: mksecrets fetches sops itself when it's missing.
-    (writeShellApplication {
+    pkgs.writeShellApplication {
       name = "mksecrets";
       runtimeInputs = [];
       text = builtins.readFile ./mksecrets.sh;
-    })
-  ];
+    }
+  );
 }

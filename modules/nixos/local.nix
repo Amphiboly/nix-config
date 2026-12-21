@@ -12,14 +12,16 @@
 {lib, ...}: {
   options.local = {
     repo = lib.mkOption {
-      type = lib.types.str;
+      type = lib.types.nullOr lib.types.str;
       default = "/home/rik/Projects/nostrum/nostrum-config";
       description = ''
-        Absolute path of this flake's working copy on the machine that
-        manages it (nostrum). Read by nh (nix-settings.nix), the nightly
-        update, and through osConfig by the Home Manager modules that point
-        tools at the repo (nixd in vim and helix, Claude Code's read
-        permission, Noctalia's nix widgets).
+        Absolute path of this flake's working copy, on the machine that
+        manages it (nostrum); null on a host without one (datum, deployed
+        from nostrum). Read by nh (nix-settings.nix), the nightly update,
+        and through osConfig by the Home Manager modules that point tools
+        at the repo (nixd in vim and helix, Claude Code's read permission,
+        Noctalia's nix widgets, mksecrets in home.nix). With null, each of
+        those leaves itself out.
       '';
     };
 

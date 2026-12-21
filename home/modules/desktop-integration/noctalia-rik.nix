@@ -47,14 +47,18 @@
   in
     lib.recursiveUpdate
     (builtins.fromTOML (builtins.readFile ../../../assets/rik/noctalia.toml))
-    {
-      shell.font_family = config.theme.font.gui;
-      plugin_settings."avivbintangaringga/nix-monitor".update_command = "cd ${flakeDir}/ && ./deploy.sh";
-      plugin_settings."mindnbytes/nix-status" = {
-        flake_dir = flakeDir;
-        nixos_configuration = host;
-      };
-    };
+    ({
+        shell.font_family = config.theme.font.gui;
+      }
+      # The nix widgets need the repo; on a host without one (local.repo
+      # null) they keep their own defaults.
+      // lib.optionalAttrs (flakeDir != null) {
+        plugin_settings."avivbintangaringga/nix-monitor".update_command = "cd ${flakeDir}/ && ./deploy.sh";
+        plugin_settings."mindnbytes/nix-status" = {
+          flake_dir = flakeDir;
+          nixos_configuration = host;
+        };
+      });
 
   # glow: the template renders ~/.config/glow/noctalia.json. Glow 3 doesn't
   # expand ~ or $VARS in a style path from its config file, so the README

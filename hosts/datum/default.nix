@@ -32,6 +32,10 @@ _: {
 
   networking.hostName = "datum";
 
+  # No working copy of the repo here: datum is deployed from nostrum. nh,
+  # nixd, mksecrets and Noctalia's nix widgets leave themselves out.
+  local.repo = null;
+
   # rik's datum-only Home Manager settings: displays, Syncthing peers.
   home-manager.users.rik.imports = [./home.nix];
 
