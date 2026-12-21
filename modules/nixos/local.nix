@@ -29,6 +29,18 @@
       the weekly prune of the shared rustic repository (backups.nix, section
       3b). Exactly one host should set it'';
 
+    deployTargets = lib.mkOption {
+      type = lib.types.attrsOf lib.types.path;
+      default = {};
+      example = lib.literalExpression ''{datum = "''${activate}/bin/deploy-datum-activate";}'';
+      description = ''
+        Other hosts this one deploys, by nixosConfigurations name: each
+        maps to a root-run command taking ACTION and a built system path
+        (deploy-host.nix registers datum's). The nightly update builds
+        and stages each of them alongside this host.
+      '';
+    };
+
     stateDirectories = lib.mkOption {
       type = lib.types.listOf (lib.types.submodule {
         options = {

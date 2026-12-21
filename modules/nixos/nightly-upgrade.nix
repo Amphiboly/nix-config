@@ -6,6 +6,17 @@
 # the live session, so this never switches. Reboot to pick it up, or run
 # `nh os switch .` by hand.
 #
+# Other hosts (added 2026-12-21, merge plan phase 5): every host in
+# local.deployTargets (datum, from deploy-host.nix) is built from the same
+# lock and staged for its next boot too, through its activator (over SSH).
+# - A host that fails to build fails the night like this one: the lock is
+#   restored, so a committed lock always builds every host.
+# - Staging another host is best effort: if it is off or asleep, this
+#   host's generation and the lock commit stand, and the report's subject
+#   says "<host> not staged" (catch up with `deploy-datum boot`).
+# - "Previous" for another host is its last deploy recorded here
+#   (/nix/var/nix/profiles/deployed/<host>), not what it booted.
+#
 # Split of privileges: everything that touches the repo or evaluates the
 # flake runs as rik (who owns the checkout, so no git "dubious ownership"
 # trouble). Builds run on nostrum itself, through the daemon, so rik
@@ -106,6 +117,14 @@
 
   toplevel = "${repo}#nixosConfigurations.${config.networking.hostName}.config.system.build.toplevel";
 
+  # Other hosts to build and stage: names, and a case statement mapping
+  # each to its activator.
+  remotes = lib.attrNames config.local.deployTargets;
+  activatorCases = lib.concatStrings (lib.mapAttrsToList (name: cmd: ''
+      ${lib.escapeShellArg name}) echo ${lib.escapeShellArg cmd} ;;
+    '')
+    config.local.deployTargets);
+
   runner = pkgs.writeShellScript "nixos-nightly-upgrade" ''
     set -euo pipefail
 
@@ -148,6 +167,25 @@
     # Holds the pieces of the success report.
     report=$(mktemp -d)
 
+    # Other hosts (local.deployTargets). Per host, $report/<host>.out is
+    # its build, .prev its last recorded deploy, .vs-prev the nvd diff and
+    # .staged what became of the staging.
+    remotes=(${lib.escapeShellArgs remotes})
+    activator() {
+      case $1 in
+    ${activatorCases}
+      esac
+    }
+    remote_toplevel() { echo "$REPO#nixosConfigurations.$1.config.system.build.toplevel"; }
+    build_remotes() {
+      local h
+      for h in "''${remotes[@]}"; do
+        echo "== build $h"
+        as_user nix build --no-link --print-out-paths "$(remote_toplevel "$h")" >"$report/$h.out"
+        echo "built: $(cat "$report/$h.out")"
+      done
+    }
+
     # From here on, any failure before the commit puts flake.lock back, and
     # any failure after it, before staging, undoes the commit.
     committed=0
@@ -172,6 +210,7 @@
     echo "== build"
     out=$(as_user nix build --no-link --print-out-paths "${toplevel}")
     echo "built: $out"
+    build_remotes
 
     # Taken before staging: what the boot profile pointed at until now.
     prev=$(readlink -f /nix/var/nix/profiles/system)
@@ -186,17 +225,35 @@
       nvd --color never diff "$running" "$out" 2>&1 | tee "$report/vs-running" || true
     fi
 
+    for h in "''${remotes[@]}"; do
+      prev_h=$(readlink -f "/nix/var/nix/profiles/deployed/$h" || true)
+      echo "$prev_h" >"$report/$h.prev"
+      echo "== $h: changes vs its last deploy from here"
+      if [ -n "$prev_h" ] && [ -e "$prev_h" ]; then
+        nvd --color never diff "$prev_h" "$(cat "$report/$h.out")" 2>&1 | tee "$report/$h.vs-prev" || true
+      else
+        echo "(no deploy of $h recorded here yet: nothing to compare with)" | tee "$report/$h.vs-prev"
+      fi
+    done
+
     # For the commit message: nvd's version-change, added and removed
     # sections, without the closure-size summary or the "[U.]  #01" columns.
     # Against the previous boot generation, so a hand-run switch since the
     # last night shows up here too.
-    if grep -q '^Closure size:' "$report/vs-prev"; then
-      pkg_changes=$(grep -E '^(Version changes|Added packages|Removed packages):|^\[[UDCAR].\]' "$report/vs-prev" \
-        | sed -E 's/^\[[A-Z].\] +#[0-9]+ +/  /' || true)
-      [ -n "$pkg_changes" ] || pkg_changes="No package versions changed."
-    else
-      pkg_changes="(nvd diff failed; see the journal)"
-    fi
+    pkg_summary() {
+      local changes
+      if grep -q '^Closure size:' "$1"; then
+        changes=$(grep -E '^(Version changes|Added packages|Removed packages):|^\[[UDCAR].\]' "$1" \
+          | sed -E 's/^\[[A-Z].\] +#[0-9]+ +/  /' || true)
+        echo "''${changes:-No package versions changed.}"
+      else
+        echo "(no nvd diff; see the journal)"
+      fi
+    }
+    pkg_changes=$(pkg_summary "$report/vs-prev")
+    for h in "''${remotes[@]}"; do
+      pkg_changes+=$'\n\n'"$h, vs its last deploy from ${host}:"$'\n'"$(pkg_summary "$report/$h.vs-prev")"
+    done
 
     # Commit, then build again at the commit, so the staged generation's
     # configurationRevision is that commit rather than "<parent>-dirty".
@@ -205,7 +262,7 @@
     else
       git_ commit --quiet \
         -m "flake lock (nightly)" \
-        -m "Updated, built and staged for next boot by nixos-nightly-upgrade on $(date -I). System: ''${out#/nix/store/*-}" \
+        -m "Updated, built and staged for next boot by nixos-nightly-upgrade on $(date -I). System: ''${out#/nix/store/*-}$(for h in "''${remotes[@]}"; do o=$(cat "$report/$h.out"); echo -n ", ''${o#/nix/store/*-}"; done)" \
         -m "Packages vs the previous boot generation:" \
         -m "$pkg_changes" \
         -- flake.lock
@@ -214,6 +271,7 @@
       echo "== rebuild at the commit"
       out=$(as_user nix build --no-link --print-out-paths "${toplevel}")
       echo "built: $out"
+      build_remotes
     fi
 
     if [ "$prev" = "$out" ]; then
@@ -224,6 +282,23 @@
       "$out/bin/switch-to-configuration" boot
     fi
     staged=1
+
+    # Other hosts: best effort, after this host is safely staged.
+    not_staged=()
+    for h in "''${remotes[@]}"; do
+      out_h=$(cat "$report/$h.out")
+      if [ "$(cat "$report/$h.prev")" = "$out_h" ]; then
+        echo "Same as its last deploy; nothing to stage." >"$report/$h.staged"
+      else
+        echo "== staging $h for its next boot"
+        if "$(activator "$h")" boot "$out_h"; then
+          echo "Staged as its next boot generation; reboot $h to use it." >"$report/$h.staged"
+        else
+          echo "NOT staged: the deploy failed (see the journal). Catch up by hand: deploy-$h boot" >"$report/$h.staged"
+          not_staged+=("$h")
+        fi
+      fi
+    done
 
     echo "== pinned inputs"
     # Never fatal: called in an || context, and every query has its own
@@ -327,6 +402,12 @@
     else
       subject="nightly update staged for next boot"
     fi
+    if [ "''${#remotes[@]}" -gt 0 ]; then
+      subject="$subject (${host} + ''${remotes[*]})"
+    fi
+    for h in "''${not_staged[@]}"; do
+      subject="$subject; $h not staged"
+    done
     if [ "$pins_attention" = 1 ]; then
       subject="$subject; pinned inputs need a look"
     fi
@@ -355,13 +436,22 @@
         echo "(none)"
       fi
       echo
-      echo "== Changes vs previous boot generation"
+      echo "== ${host}: changes vs previous boot generation"
       cat "$report/vs-prev"
       if [ -e "$report/vs-running" ]; then
         echo
         echo "== Changes vs running system (not rebooted since an earlier staging)"
         cat "$report/vs-running"
       fi
+      for h in "''${remotes[@]}"; do
+        echo
+        echo "== $h"
+        echo "Built:  $(cat "$report/$h.out")"
+        cat "$report/$h.staged"
+        echo
+        echo "Changes vs its last deploy from ${host}:"
+        cat "$report/$h.vs-prev"
+      done
       echo
       echo "== Pinned inputs"
       cat "$report/pins"

@@ -16,6 +16,11 @@
 #      switch), and runs switch-to-configuration there under systemd-run,
 #      as nixos-rebuild does, so a dropped SSH connection can't cut an
 #      activation short.
+# A boot or switch is also recorded here, in the profile
+# /nix/var/nix/profiles/deployed/datum: it keeps the deployed system from
+# nostrum's garbage collection, and the nightly compares against it.
+# The nightly (nightly-upgrade.nix) stages datum with the same activator,
+# registered under local.deployTargets.
 # `boot` is the default on purpose: the session-killing risk is why the
 # nightly only stages boots too. Reboot datum to pick it up.
 #
@@ -52,6 +57,8 @@
 
       if [ "$action" = boot ] || [ "$action" = switch ]; then
         ssh "root@${target}" nix-env -p /nix/var/nix/profiles/system --set "$out"
+        mkdir -p /nix/var/nix/profiles/deployed
+        nix-env -p /nix/var/nix/profiles/deployed/datum --set "$out"
       fi
 
       echo "Running switch-to-configuration $action on datum..."
@@ -85,6 +92,7 @@
   };
 in {
   environment.systemPackages = [deploy];
+  local.deployTargets.datum = "${activate}/bin/deploy-datum-activate";
 
   programs.ssh = {
     # datum's host key, pinned (as remote-builder.nix pins nostrum's there).
