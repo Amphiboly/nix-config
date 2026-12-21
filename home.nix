@@ -21,7 +21,6 @@
     ./home/modules/shell/starship.nix
     ./home/modules/shell/fzf-zoxide.nix
     ./home/modules/terminal/kitty.nix
-    ./home/modules/terminal/kitty-rik.nix
     ./home/modules/terminal/kitty-dev-session.nix
     ./home/modules/editors/vim.nix
     ./home/modules/editors/vim-rik.nix

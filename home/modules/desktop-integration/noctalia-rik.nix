@@ -8,7 +8,7 @@
 #
 # The rest wires up the app templates listed in that file's
 # [theme.templates], for apps that have no module of their own here. Apps
-# that do are wired in their own files: kitty-rik.nix, helix-rik.nix,
+# that do are wired in their own files: kitty.nix, helix-rik.nix,
 # starship.nix, zsh.nix (fzf), zen-rik.nix, umbriel-rik.nix.
 # btop, yazi, bat and Thunderbird need nothing: their configs are writable,
 # so Noctalia's hooks select the theme themselves. Neither do KDE apps
