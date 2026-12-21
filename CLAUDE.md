@@ -114,8 +114,12 @@ mode and dies looking for `<nixos-config>`.
 # Architecture
 
 - Target: modular dendritic structure, one app/tool per file. System modules in
-  `modules/nixos/`, Home Manager modules in `home/modules/`, per-host
-  composition in `hosts/nostrum/`.
+  `modules/nixos/`, Home Manager modules in `home/modules/`. Composition:
+  `hosts/common.nix` imports what every host has; `hosts/<name>/default.nix`
+  imports it plus that machine's own files and feature modules, and sets
+  its `local.*` options (`modules/nixos/local.nix`). Modules never test
+  `networking.hostName`; a host difference becomes an option or a separate
+  module that only some hosts import.
 - Keep system-level settings in NixOS modules and user-level ones in Home
   Manager modules. Home Manager runs only as the NixOS module, for rik
   (the standalone `homeConfigurations` went with the guest account on
