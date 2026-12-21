@@ -38,11 +38,9 @@
   # settings came from datum's home). A re-export brings them back into the
   # asset; delete them there again, though these win either way.
   #
-  # pure_black_dark is per machine for a different reason: nostrum's panel
-  # is OLED, where true black switches pixels off; datum's LCD gains
-  # nothing. Also set here rather than in the asset, so the asset stays
-  # identical in both repos. (Widget positions need no such treatment:
-  # Noctalia rescales them to each output's logical size by itself.)
+  # theme.pure_black_dark is per machine too, set in hosts/<name>/home.nix
+  # (OLED panels only). (Widget positions need no such treatment: Noctalia
+  # rescales them to each output's logical size by itself.)
   programs.noctalia.settings = let
     host = osConfig.networking.hostName;
     flakeDir = osConfig.local.repo;
@@ -51,7 +49,6 @@
     (builtins.fromTOML (builtins.readFile ../../../assets/rik/noctalia.toml))
     {
       shell.font_family = config.theme.font.gui;
-      theme.pure_black_dark = host == "nostrum";
       plugin_settings."avivbintangaringga/nix-monitor".update_command = "cd ${flakeDir}/ && ./deploy.sh";
       plugin_settings."mindnbytes/nix-status" = {
         flake_dir = flakeDir;

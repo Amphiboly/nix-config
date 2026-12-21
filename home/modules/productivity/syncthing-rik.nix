@@ -1,18 +1,41 @@
 # home/modules/productivity/syncthing-rik.nix
 #
 # This user's actual Syncthing wiring: ~/Projects and ~/Documents shared
-# bidirectionally with datum.
-#
-_: {
-  services.syncthing.settings = {
-    devices.datum = {
-      id = "6OG7NTW-KTKTQXR-2ANHOSO-AMQXKKI-5SOFVEL-UUGZ6MT-26CYGE2-DGFPPQ3";
+# bidirectionally between the hosts. Every host's device is in `devices`
+# below (device IDs aren't secret); each host names the ones it shares with
+# in local.syncthing.peers, in hosts/<name>/home.nix. A host's own identity
+# (cert and key) comes from sops, in hosts/common.nix.
+{
+  config,
+  lib,
+  ...
+}: let
+  devices = {
+    datum.id = "6OG7NTW-KTKTQXR-2ANHOSO-AMQXKKI-5SOFVEL-UUGZ6MT-26CYGE2-DGFPPQ3";
+    nostrum = {
+      id = "YC3LO7V-H6HNGB5-NU2DKBE-KCJATID-MFOTKJO-AQZG6RU-HCBYG4P-RZ3J5QO";
+      # Tailnet address only (2026-12-17). nostrum opens 22000 on tailscale0
+      # alone, so "dynamic" made datum dial nostrum's LAN address and fill
+      # nostrum's kernel log with refused connections (thousands an evening).
+      addresses = ["tcp://nostrum.taildad098.ts.net:22000"];
     };
+  };
+  inherit (config.local.syncthing) peers;
+in {
+  options.local.syncthing.peers = lib.mkOption {
+    type = lib.types.listOf (lib.types.enum (lib.attrNames devices));
+    default = [];
+    example = ["datum"];
+    description = "The other hosts this one shares ~/Projects and ~/Documents with.";
+  };
+
+  config.services.syncthing.settings = {
+    devices = lib.getAttrs peers devices;
 
     folders.projects = {
       id = "projects";
       path = "~/Projects";
-      devices = ["datum"];
+      devices = peers;
 
       # Cheap insurance against a bad sync clobbering irreplaceable draft
       # content -- keeps a thinning history of changed/deleted files.
@@ -75,7 +98,7 @@ _: {
     folders.documents = {
       id = "documents";
       path = "~/Documents";
-      devices = ["datum"];
+      devices = peers;
 
       # Same insurance as projects.
       versioning.type = "staggered";

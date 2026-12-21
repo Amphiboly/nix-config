@@ -30,6 +30,10 @@ _: {
 
   networking.hostName = "nostrum";
 
+  # rik's nostrum-only Home Manager settings: displays, Syncthing peers,
+  # the Windows guest's RDP profile.
+  home-manager.users.rik.imports = [./home.nix];
+
   # nostrum prunes the shared backup repo (since its cutover, 2026-12-10).
   local.backups.prune = true;
 
