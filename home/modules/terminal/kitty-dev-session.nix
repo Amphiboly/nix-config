@@ -18,7 +18,7 @@
 # window-dock on vim because a window-dock attaches to the active window,
 # and which window that is while a session loads isn't specified.
 #
-# The dock gets SKIP_FASTFETCH=1, which rik's zsh (zsh-rik.nix) checks to
+# The dock gets SKIP_FASTFETCH=1, which zsh.nix checks to
 # skip its startup fastfetch: the logo doesn't fit in 10 rows, and the build
 # shell already shows it. A `clear` can't do this, since fastfetch runs
 # during zsh's startup, after any command the session could pass. In a shell

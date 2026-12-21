@@ -18,7 +18,6 @@
     ./home/modules/unix-tools/python.nix
     ./home/modules/unix-tools/claude-code.nix
     ./home/modules/shell/zsh.nix
-    ./home/modules/shell/zsh-rik.nix
     ./home/modules/shell/starship.nix
     ./home/modules/shell/fzf-zoxide.nix
     ./home/modules/terminal/kitty.nix

@@ -23,7 +23,7 @@
 #
 # SSH sessions get a white background, so a remote shell can't be mistaken
 # for a local one (Noctalia's wallpaper-derived palette is never white).
-# The `ssh` alias (zsh-rik.nix) runs `kitty +kitten ssh`, which reads
+# The `ssh` alias (zsh.nix) runs `kitty +kitten ssh`, which reads
 # ssh.conf; its `color_scheme` applies ssh-light.conf for the length of the
 # session and restores the window's colours afterwards. Settings before any
 # `hostname` line apply to every host. `command ssh` bypasses the kitten,

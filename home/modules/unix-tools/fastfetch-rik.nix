@@ -3,7 +3,7 @@
 # rik's fastfetch config, written by Home Manager to
 # ~/.config/fastfetch/config.jsonc. fastfetch reads that ahead of the
 # system-wide /etc/fastfetch/config.jsonc (modules/nixos/fastfetch.nix),
-# which stays as the default for other users. zsh-rik.nix runs it at every
+# which stays as the default for other users. zsh.nix runs it at every
 # interactive shell start, adding the NixOS logo on the command line.
 #
 # It's a Home Manager module so it can read Home Manager values at build

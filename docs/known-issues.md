@@ -185,9 +185,7 @@ None of these were documented as issues; they turned up while reading.
   to satisfy" what?
 - **Old header paths** (`~/Projects/datum-config/…`, from before the
   `modules/` layout) in `modules/nixos/bluetooth.nix`,
-  `modules/nixos/backups.nix`, `home.nix`. Also
-  `home/modules/unix-tools/claude-code-rik.nix` calls itself
-  `claude-rik.nix`.
+  `modules/nixos/backups.nix`, `home.nix`.
 - **`hosts/nostrum/hardware-configuration.nix`** points at
   `/etc/nixos/configuration.nix`. That's the generator's boilerplate and
   harmless, but the path doesn't exist here.
