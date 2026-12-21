@@ -11,7 +11,7 @@
     ./home/modules/unix-tools/ziggity.nix
     ./home/modules/unix-tools/direnv.nix
     ./home/modules/unix-tools/cli-utils.nix
-    ./home/modules/unix-tools/fastfetch-rik.nix
+    ./home/modules/unix-tools/fastfetch.nix
     ./home/modules/unix-tools/nix-index.nix
     ./home/modules/unix-tools/nix-search-tv.nix
     ./home/modules/unix-tools/gen-diff.nix
@@ -47,8 +47,8 @@
     ./home/modules/desktop-integration/compose-key.nix
     ./home/modules/desktop-integration/wallpapers.nix
     ./home/modules/desktop-integration/noctalia.nix
-    ./home/modules/desktop-integration/umbriel-rik.nix
-    ./home/modules/desktop-integration/umbriel-effects-rik.nix
+    ./home/modules/desktop-integration/umbriel.nix
+    ./home/modules/desktop-integration/umbriel-effects.nix
     ./home/modules/desktop-integration/sdl-freerdp.nix
   ];
 

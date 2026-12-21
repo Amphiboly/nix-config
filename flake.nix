@@ -113,7 +113,7 @@
     #   nix eval --raw --impure --expr '(builtins.getFlake "github:noctalia-dev/umbriel").inputs.nixpkgs.legacyPackages.x86_64-linux.libinput.version'
     umbriel.url = "github:noctalia-dev/umbriel/920f4fb27fb49f900dc3b89e8bef3b35304f47b0";
     # Community GLSL effects for Umbriel (home/modules/desktop-integration/
-    # umbriel-effects-rik.nix). Not a flake: just files, used from the store.
+    # umbriel-effects.nix). Not a flake: just files, used from the store.
     community-umbriel-shaders = {
       url = "github:noctalia-dev/community-umbriel-shaders";
       flake = false;

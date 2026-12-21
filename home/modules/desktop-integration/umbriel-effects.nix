@@ -1,7 +1,7 @@
-# home/modules/desktop-integration/umbriel-effects-rik.nix
+# home/modules/desktop-integration/umbriel-effects.nix
 #
 # rik's Umbriel shader effects, added 2026-12-08: a few to play with, one
-# active per slot. Adds to programs.umbriel.settings (umbriel-rik.nix);
+# active per slot. Adds to programs.umbriel.settings (umbriel.nix);
 # the module system merges the two, and include.files ends up in the
 # generated config.toml.
 #

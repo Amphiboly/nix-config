@@ -4,7 +4,7 @@
 # Syncthing peers. Imported for rik by hosts/datum/default.nix, on top of
 # ../../home.nix (via ../common.nix).
 _: {
-  # Outputs (umbriel-rik.nix has the rest of the compositor config).
+  # Outputs (umbriel.nix has the rest of the compositor config).
   programs.umbriel.settings.output = {
     # 3840x2160 panel, 34 cm wide.
     eDP-1 = {

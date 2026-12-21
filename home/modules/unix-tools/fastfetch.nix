@@ -1,4 +1,4 @@
-# home/modules/unix-tools/fastfetch-rik.nix
+# home/modules/unix-tools/fastfetch.nix
 #
 # rik's fastfetch config, written by Home Manager to
 # ~/.config/fastfetch/config.jsonc. fastfetch reads that ahead of the

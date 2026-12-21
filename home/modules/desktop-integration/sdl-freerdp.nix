@@ -16,7 +16,7 @@
 # name. Dynamic workspaces always keep one empty workspace last on each
 # output, so the wrapper switches to that one and the window opens there.
 # Outside Umbriel `umbriel workspaces` fails and it just runs
-# sdl-freerdp. Fullscreen comes from the window rule in umbriel-rik.nix.
+# sdl-freerdp. Fullscreen comes from the window rule in umbriel.nix.
 #
 # The wrapper also makes SDL3 prefer Wayland: left to itself, sdl-freerdp
 # came up under Xwayland. An X11 window can't ask the compositor to pass
@@ -36,7 +36,7 @@
 # Also a connection profile and launcher for 5CD-RACK. The name resolves
 # through Tailscale MagicDNS; RDP to its LAN address is firewalled.
 #
-# nostrum's Windows 11 guest has its own profile, in rdp-nostrum11-rik.nix
+# nostrum's Windows 11 guest has its own profile, in rdp-nostrum11.nix
 # (imported by hosts/nostrum/home.nix only).
 {
   config,

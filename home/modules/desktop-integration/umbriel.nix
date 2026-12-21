@@ -1,4 +1,4 @@
-# home/modules/desktop-integration/umbriel-rik.nix
+# home/modules/desktop-integration/umbriel.nix
 #
 # rik's Umbriel config, declared in Nix since 2026-12-08 through the
 # upstream flake's homeModules.default: programs.umbriel.settings is
@@ -7,7 +7,7 @@
 # examples/config.toml with rik's changes; that file's commented-out
 # examples were not carried over. Upstream's examples/config.toml (see
 # ./example-diff.sh umbriel) is the catalogue of options. Shader effects
-# are in umbriel-effects-rik.nix, which adds to the same settings.
+# are in umbriel-effects.nix, which adds to the same settings.
 #
 # The generated file sorts keys within a table; lists (window_rule,
 # layer_rule, include files) keep the order written here, which is the

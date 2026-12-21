@@ -1,4 +1,4 @@
-# home/modules/desktop-integration/rdp-nostrum11-rik.nix
+# home/modules/desktop-integration/rdp-nostrum11.nix
 #
 # A profile and launcher for nostrum's Windows 11 guest (libvirt domain
 # win11, computer name nostrum11; windows-vm.md in the manage repo), for

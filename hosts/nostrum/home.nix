@@ -6,10 +6,10 @@
 _: {
   imports = [
     # RDP profile and launcher for the Windows 11 guest on this machine.
-    ../../home/modules/desktop-integration/rdp-nostrum11-rik.nix
+    ../../home/modules/desktop-integration/rdp-nostrum11.nix
   ];
 
-  # Outputs (umbriel-rik.nix has the rest of the compositor config).
+  # Outputs (umbriel.nix has the rest of the compositor config).
   programs.umbriel.settings.output = {
     # nostrum's 2880x1800 panel is as wide as datum's 3840x2160 (34 cm),
     # with three quarters of its pixels across: 4/3 here matches datum's
