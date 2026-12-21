@@ -11,8 +11,8 @@
 #      (rik's git checkout, rik's eval; root would trip git's ownership
 #      check on the repo).
 #   2. Through sudo, deploy-datum-activate: root copies that closure to
-#      datum (`nix copy`, over ssh-ng; datum's daemon trusts its root, so
-#      unsigned paths are accepted), sets datum's system profile (boot and
+#      datum (`nix copy --no-check-sigs`, over ssh-ng; datum's daemon
+#      trusts its root, so it accepts the unsigned paths), sets datum's system profile (boot and
 #      switch), and runs switch-to-configuration there under systemd-run,
 #      as nixos-rebuild does, so a dropped SSH connection can't cut an
 #      activation short.
@@ -53,7 +53,10 @@
       [ -x "$out/bin/switch-to-configuration" ] || die "no switch-to-configuration in $out"
 
       echo "Copying $out to ${target}..."
-      nix copy --to "ssh-ng://root@${target}" "$out"
+      # --no-check-sigs: these paths were built here and carry no
+      # signature. datum's daemon honours it only because the client is
+      # its root (trusted-users); without it nix copy asks for signatures.
+      nix copy --no-check-sigs --to "ssh-ng://root@${target}" "$out"
 
       if [ "$action" = boot ] || [ "$action" = switch ]; then
         ssh "root@${target}" nix-env -p /nix/var/nix/profiles/system --set "$out"
