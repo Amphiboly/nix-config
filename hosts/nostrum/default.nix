@@ -34,6 +34,9 @@
     inputs.preservation.nixosModules.default
     ../../modules/nixos/impermanence.nix
 
+    # Options shared between modules (local.*)
+    ../../modules/nixos/local.nix
+
     # Core system modules
     ../../modules/nixos/secrets.nix
     ../../modules/nixos/sudo.nix
@@ -97,10 +100,13 @@
   # IMPERMANENCE-PLAN.md: state preserved from /persist (stage 2, since
   # 2026-11-09), and / wiped at every boot (stage 3, since 2026-11-11).
   # Setting wipe to false stops the wiping and keeps the preservation.
-  nostrum.impermanence = {
+  local.impermanence = {
     enable = true;
     wipe = true;
   };
+
+  # nostrum prunes the shared backup repo (since its cutover, 2026-12-10).
+  local.backups.prune = true;
 
   # UEFI dbx is kept out of fwupd (2026-12-11). nostrum's dbx is Microsoft's
   # 20260707 list (291 entries) plus 156 older revocations appended under

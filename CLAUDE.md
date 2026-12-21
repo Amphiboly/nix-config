@@ -37,8 +37,10 @@
   (kept 14 days) and creates an empty one. What survives is in
   `/persist` (`@persist`), bind-mounted or symlinked back into place by
   nix-community/preservation, configured in `modules/nixos/impermanence.nix`
-  (options under `nostrum.impermanence`); that is the only module that knows
-  about `/persist`. `/nix`, `/home` and `~/Dropbox` are separate subvolumes
+  (options under `local.impermanence`); that is the only module that knows
+  about `/persist`. A feature module with state of its own adds it to
+  `local.stateDirectories` (`modules/nixos/local.nix`), which covers both
+  preservation and the backup. `/nix`, `/home` and `~/Dropbox` are separate subvolumes
   and untouched. So: state written anywhere else on `/` (a key from
   `ssh-keygen`, a file under `/var/lib`, root's dotfiles) is gone after the
   next reboot. Make it declarative, put secrets in sops, or add the path to

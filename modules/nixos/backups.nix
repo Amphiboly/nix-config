@@ -26,8 +26,8 @@
   interactiveRepo = "/mnt/5CDbackup/${repoSubdir}";
 
   # Whether this host runs the weekly prune of the shared repo (section
-  # 3b). nostrum since its cutover (2026-12-10); datum prunes no more.
-  pruneHere = true;
+  # 3b): local.backups.prune, below.
+  pruneHere = config.local.backups.prune;
 
   # Tried in order; first one answering on 445 wins.
   #
@@ -93,8 +93,8 @@
   #                 loads was still listed.
   #   tailscale:    node identity; without it nostrum rejoins as a new node.
   #   bluetooth, NetworkManager: pairings and saved Wi-Fi.
-  #   fprint:       fprintd's index of the prints stored on the sensor
-  #                 (fingerprint.nix); only meaningful on this same reader.
+  #   local.stateDirectories: what feature modules add (local.nix), e.g.
+  #                 fprintd's index in fingerprint.nix.
   systemStatePaths =
     [
       "/var/lib/sbctl"
@@ -107,8 +107,8 @@
       "/var/lib/bluetooth"
       "/var/lib/NetworkManager"
       "/etc/NetworkManager/system-connections"
-      "/var/lib/fprint"
-    ];
+    ]
+    ++ map (d: d.directory) config.local.stateDirectories;
 
   # rustic's local cache of the repository's index, snapshot list and pack
   # headers (encrypted, like the repo). Its default is $HOME/.cache/rustic,
@@ -350,7 +350,7 @@ in {
           {
             "@home".snapshot_dir = ".snapshots/home";
           }
-          // lib.optionalAttrs config.nostrum.impermanence.enable {
+          // lib.optionalAttrs config.local.impermanence.enable {
             "@persist".snapshot_dir = ".snapshots/persist";
           };
       };
@@ -542,7 +542,7 @@ in {
 
         # System state pipeline (see systemStatePaths above).
         ${
-          if config.nostrum.impermanence.enable
+          if config.local.impermanence.enable
           then ''
             # The newest @persist snapshot, found and bound the same way
             # as @home's (including the `|| true` against btrbk's prune
@@ -641,10 +641,10 @@ in {
   # Frees the data that no remaining snapshot uses (forget, above, only
   # drops the snapshot entries). Heavy on a large repository, so weekly,
   # and from ONE host only: datum and nostrum share the repo, and only the
-  # host whose timer is on prunes. That's nostrum since its cutover
-  # (2026-12-10; nostrum/conversion-plan.md, phase 5): pruneHere is true
-  # here and false in datum-config. With it false the service still exists,
-  # for a manual `systemctl start rustic-prune`.
+  # host whose timer is on prunes: the one that sets local.backups.prune.
+  # That's nostrum since its cutover (2026-12-10; nostrum/conversion-
+  # plan.md, phase 5). Elsewhere the service still exists, for a manual
+  # `systemctl start rustic-prune`.
   # rustic's default --keep-delete (23h) leaves packs marked for deletion
   # in place until a later prune, so a backup another host runs at the
   # same moment can't lose data it's still referencing.

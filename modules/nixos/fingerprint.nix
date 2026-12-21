@@ -6,8 +6,9 @@
 # front of the camera (Rik, 2026-11-28).
 #
 # A match-on-sensor reader: the prints live on the sensor itself, and
-# fprintd keeps only its index of them in /var/lib/fprint (preserved in
-# impermanence.nix). Prints enrolled under Fedora stay on the chip but
+# fprintd keeps only its index of them in /var/lib/fprint (preserved and
+# backed up through local.stateDirectories, below). The index is only
+# meaningful on this same reader. Prints enrolled under Fedora stay on the chip but
 # nothing here knows them, so clear them before the wipe
 # (`fprintd-delete rik` on Fedora) or expect to re-enroll over them:
 #   fprintd-enroll -f right-index-finger
@@ -24,6 +25,13 @@
 # stack waits on a camera first.
 _: {
   services.fprintd.enable = true;
+
+  local.stateDirectories = [
+    {
+      directory = "/var/lib/fprint";
+      mode = "0700";
+    }
+  ];
 
   # greetd's own stack includes `login` (substack), which already asks for
   # the finger. Asking in greetd too would mean waiting for a touch twice
