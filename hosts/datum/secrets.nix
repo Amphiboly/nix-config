@@ -26,7 +26,7 @@ in {
 
     # Syncthing identity (1Password "Syncthing - datum"). The device ID is
     # derived from the cert, so pinning it keeps datum's ID across a
-    # reinstall. Wired into Home Manager in ./default.nix.
+    # reinstall. Wired into Home Manager in ../common.nix.
     "syncthing-datum-cert" = {
       inherit sopsFile;
       owner = "rik";

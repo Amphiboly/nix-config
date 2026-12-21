@@ -28,6 +28,10 @@ _: {
 
     # Offloads builds to nostrum (build-host.nix there).
     ../../modules/nixos/remote-builder.nix
+
+    # Deployed from nostrum: its root may log in here with one key
+    # (deploy-host.nix there).
+    ../../modules/nixos/deploy-target.nix
   ];
 
   networking.hostName = "datum";

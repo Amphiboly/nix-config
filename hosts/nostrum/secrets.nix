@@ -17,9 +17,17 @@ in {
       neededForUsers = true;
     };
 
+    # Root's key for deploying datum (deploy-host.nix; datum accepts it in
+    # deploy-target.nix). Root-only: the deploy runs ssh as root.
+    "datum-deploy-ssh-key" = {
+      inherit sopsFile;
+      owner = "root";
+      mode = "0400";
+    };
+
     # Syncthing identity (1Password "Syncthing - nostrum", device ID
     # YC3LO7V-…). The device ID is derived from the cert, so pinning it keeps
-    # nostrum's ID across reinstalls. Wired into Home Manager in ./default.nix.
+    # nostrum's ID across reinstalls. Wired into Home Manager in ../common.nix.
     "syncthing-nostrum-cert" = {
       inherit sopsFile;
       owner = "rik";
