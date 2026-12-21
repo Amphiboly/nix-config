@@ -34,7 +34,6 @@
       toggle-panel = "pkill -f 'kitty +kitten panel' || nohup kitty +kitten panel --edge=background btop > /dev/null 2>&1 &";
       tree = "eza --icons --tree";
       ffetch = "fastfetch -c all.jsonc";
-      grep = "rg --color=auto";
       diff = "diff --color=auto";
       ssh = "kitty +kitten ssh";
       ollama = "OLLAMA_NUM_PARALLEL=1 ollama";

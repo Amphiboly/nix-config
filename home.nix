@@ -11,6 +11,7 @@
     ./home/modules/unix-tools/ziggity.nix
     ./home/modules/unix-tools/direnv.nix
     ./home/modules/unix-tools/cli-utils.nix
+    ./home/modules/unix-tools/ripgrep.nix
     ./home/modules/unix-tools/fastfetch.nix
     ./home/modules/unix-tools/nix-index.nix
     ./home/modules/unix-tools/nix-search-tv.nix

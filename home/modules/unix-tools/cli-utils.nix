@@ -8,7 +8,6 @@
     fastfetch
     fd
     jq
-    ripgrep
     shellcheck
     yazi
 
