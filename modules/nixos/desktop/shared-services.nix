@@ -42,7 +42,7 @@
 
   # Qt apps (KDE Connect and the like) take their style and palette from
   # qt5ct/qt6ct. Which palette is per-user: rik's points at Noctalia's
-  # (noctalia-rik.nix).
+  # (noctalia.nix).
   qt = {
     enable = true;
     platformTheme = "qt5ct";

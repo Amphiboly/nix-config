@@ -10,7 +10,7 @@
 # Okular's own settings (view mode, etc.) stay out of the repo: it writes
 # okularpartrc itself, and a Home Manager copy would be read-only.
 # Colours come from ~/.config/kdeglobals, which Noctalia's kcolorscheme
-# template writes (see noctalia-rik.nix), so it needs no template here.
+# template writes (see noctalia.nix), so it needs no template here.
 {pkgs, ...}: {
   home.packages = [pkgs.kdePackages.okular];
 }

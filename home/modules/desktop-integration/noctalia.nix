@@ -2,19 +2,29 @@
 #
 # Noctalia (github:noctalia-dev/noctalia): the desktop shell (bar, launcher,
 # control center, notifications, lock screen, wallpaper) that pairs with the
-# Umbriel compositor enabled in modules/nixos/desktop/umbriel.nix. This is
-# the shared half -- enable/systemd/package, identical for every user -- so
-# any user who imports it plus a noctalia-<user>.nix companion (which
-# supplies `settings` from assets/<user>/noctalia.toml) gets a working shell
-# when they log in to Umbriel, not a bare compositor. See home.nix +
-# noctalia-rik.nix.
+# Umbriel compositor enabled in modules/nixos/desktop/umbriel.nix. Its
+# settings come from assets/rik/noctalia.toml. Noctalia's own settings UI
+# is still the right place for further tweaks; re-export from there and
+# drop the result back into that file to update this baseline.
 #
 # This is per-user rather than system-wide, matching this repo's split
 # between system privileges and Home Manager config -- Noctalia starts via
 # this systemd user service, bound to Umbriel's session target (see below).
+#
+# The rest of this file wires up the app templates listed in the asset's
+# [theme.templates], for apps that have no module of their own here. Apps
+# that do are wired in their own files: kitty.nix, helix.nix,
+# starship.nix, zsh.nix (fzf), zen.nix, umbriel-rik.nix.
+# btop, yazi, bat and Thunderbird need nothing: their configs are writable,
+# so Noctalia's hooks select the theme themselves. Neither do KDE apps
+# (kcolorscheme): Noctalia writes the colours into ~/.config/kdeglobals,
+# itself writable, and signals running KDE apps to reload. Claude Code needs the
+# theme picked once, by hand, with /theme.
 {
+  config,
   inputs,
   lib,
+  osConfig,
   pkgs,
   ...
 }: {
@@ -35,6 +45,43 @@
     # second, differently built `pkgs.noctalia` sitting there for someone to
     # reach for by accident.
     package = inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default;
+
+    # The asset is parsed and its font replaced by theme.font.gui
+    # (theme/fonts.nix), so the GUI font is set in one place next to the
+    # terminal font. The asset carries no font_family; if a re-export from
+    # Noctalia's settings brings one back, this still wins. A font chosen in
+    # Noctalia's own Settings at runtime lands in
+    # ~/.local/state/noctalia/settings.toml, which overrides both.
+    #
+    # The values that name the machine (the nix-monitor update button, the
+    # nix-status widget's flake) come from the system config (local.repo and
+    # the host name), not the asset, so the asset is the same for datum and
+    # nostrum and can't carry one host's paths to the other (a cherry-pick
+    # between the two old repos did, on 2026-12-10, through a re-export on nostrum whose live
+    # settings came from datum's home). A re-export brings them back into the
+    # asset; delete them there again, though these win either way.
+    #
+    # theme.pure_black_dark is per machine too, set in hosts/<name>/home.nix
+    # (OLED panels only). (Widget positions need no such treatment: Noctalia
+    # rescales them to each output's logical size by itself.)
+    settings = let
+      host = osConfig.networking.hostName;
+      flakeDir = osConfig.local.repo;
+    in
+      lib.recursiveUpdate
+      (builtins.fromTOML (builtins.readFile ../../../assets/rik/noctalia.toml))
+      ({
+          shell.font_family = config.theme.font.gui;
+        }
+        # The nix widgets need the repo; on a host without one (local.repo
+        # null) they keep their own defaults.
+        // lib.optionalAttrs (flakeDir != null) {
+          plugin_settings."avivbintangaringga/nix-monitor".update_command = "cd ${flakeDir}/ && ./deploy.sh";
+          plugin_settings."mindnbytes/nix-status" = {
+            flake_dir = flakeDir;
+            nixos_configuration = host;
+          };
+        });
   };
 
   # The shell loads the system's Mesa, so noctalia's glibc must not be older
@@ -70,5 +117,68 @@
       PartOf = lib.mkForce ["umbriel-session.target"];
     };
     Install.WantedBy = lib.mkForce ["umbriel-session.target"];
+
+    # LibreOffice: the template's hook packs the colours into an .oxt
+    # extension and installs it with unopkg (skipped while LibreOffice runs;
+    # close it and re-render the theme). The hook needs python3 and zip,
+    # which aren't on the user PATH the service inherits, so the service
+    # starts noctalia with them prepended. Hooks run as children of noctalia
+    # and inherit its PATH.
+    #
+    # Plugin daemons are children too. The Global Menu community plugin
+    # (amancode22/global-menu) runs a bare `python3 globalmenu_daemon.py`
+    # that imports dbus, gi and treelib, so the python here carries them;
+    # without them the daemon dies at import and noctalia respawns it every
+    # ~24 s with no widget ever showing. wtype is its optional keystroke
+    # backend for shortcut menus. Umbriel provides the
+    # wlr-foreign-toplevel protocol it tracks windows with.
+    Service.ExecStart = lib.mkForce (
+      toString (pkgs.writeShellScript "noctalia-with-hook-tools" ''
+        export PATH=${lib.makeBinPath [
+          (pkgs.python3.withPackages (ps: [ps.dbus-python ps.pygobject3 ps.treelib]))
+          pkgs.zip
+          pkgs.wtype
+        ]}''${PATH:+:$PATH}
+        exec ${lib.getExe config.programs.noctalia.package} "$@"
+      '')
+    );
+  };
+
+  # glow: the template renders ~/.config/glow/noctalia.json. Glow 3 doesn't
+  # expand ~ or $VARS in a style path from its config file, so the README
+  # has the absolute path set through the environment.
+  home.sessionVariables.GLOW_STYLE = "${config.xdg.configHome}/glow/noctalia.json";
+
+  # zathura: the template renders noctaliarc next to zathurarc and only
+  # runs (requires_path) once ~/.config/zathura exists; its hook then
+  # re-sources running instances over D-Bus. zathura loads it only if
+  # zathurarc includes it.
+  #
+  # Qt Widgets apps: the template renders
+  # colors/noctalia.conf under both ~/.config/qt5ct and qt6ct, but has no
+  # hook to select it, and qt{5,6}ct only use a palette that
+  # color_scheme_path names. So both confs are managed here. They're
+  # read-only as a result, and the qt5ct/qt6ct GUIs can't save; nothing
+  # was set through them anyway. qt.enable and QT_QPA_PLATFORMTHEME come
+  # from modules/nixos/desktop/shared-services.nix. Qt apps read the
+  # palette at startup, so restart them after a theme change. Kirigami
+  # apps such as KDE Connect ignore this palette: their style
+  # (qqc2-desktop-style) reads KColorScheme, i.e. kdeglobals, which the
+  # kcolorscheme template covers.
+  xdg.configFile = let
+    qtct = dir: {
+      text = ''
+        [Appearance]
+        color_scheme_path=${config.xdg.configHome}/${dir}/colors/noctalia.conf
+        custom_palette=true
+        standard_dialogs=xdgdesktopportal
+      '';
+    };
+  in {
+    "zathura/zathurarc".text = ''
+      include noctaliarc
+    '';
+    "qt5ct/qt5ct.conf" = qtct "qt5ct";
+    "qt6ct/qt6ct.conf" = qtct "qt6ct";
   };
 }
