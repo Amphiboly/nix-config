@@ -72,7 +72,7 @@ in {
         journalctl -u "$UNIT" -n 10 --no-pager -o cat \
           | curl -fsS --max-time 15 --retry 3 --retry-connrefused \
               -H @<(printf 'Authorization: Bearer %s\n' "$TOKEN") \
-              -H "Title: $UNIT failed on datum" \
+              -H "Title: $UNIT failed on ${host}" \
               -H "Priority: $PRIORITY" \
               -H "Tags: $TAGS" \
               --data-binary @- \

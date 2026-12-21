@@ -50,8 +50,11 @@ in {
 
     host = lib.mkOption {
       type = lib.types.str;
-      default = "nostrum";
-      description = "nixosConfigurations attribute whose options nixd offers.";
+      example = lib.literalExpression "osConfig.networking.hostName";
+      description = ''
+        nixosConfigurations attribute whose options nixd offers. Needed
+        only when `flake` is set.
+      '';
     };
   };
 
