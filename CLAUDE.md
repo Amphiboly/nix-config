@@ -57,7 +57,8 @@
   (greetd; `modules/nixos/desktop/noctalia-greeter.nix`). Two PAM services
   front the screens:
   - The login screen is `greetd`. greetd runs the PAM conversation for
-    noctalia-greeter, and its stack is just `substack login`.
+    noctalia-greeter, and its stack is `substack login` (on nostrum,
+    auth is spelled out instead; below).
   - Noctalia's lock screen is `login`, hardcoded in noctalia. Console
     logins use it too.
 
@@ -66,8 +67,9 @@
   On the greeter and lock screen: Enter on an empty field, then look.
   On nostrum, `login` has no pam_fprintd: Noctalia's lock screen drives
   the reader itself over D-Bus (touch, no Enter), and the two can't share
-  the sensor. greetd carries its own pam_fprintd ahead of the substack
-  (Enter, then touch). Every other stack has it. See `fingerprint.nix`.
+  the sensor. greetd's auth is login's rules with pam_fprintd after
+  pam_unix: a typed password logs in and unlocks the keyring; Enter on an
+  empty field, then touch. Every other stack has it. See `fingerprint.nix`.
 - Secrets: sops-nix, age, one key per host (1Password "SOPS Age Key -
   nostrum" / "SOPS Age Key - datum"); there is no shared admin key.
   `secrets/common.yaml` is encrypted to both hosts, `secrets/<host>.yaml`

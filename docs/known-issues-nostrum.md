@@ -55,11 +55,14 @@ first days (also in `~/Projects/manage/nostrum/conversion-plan.md`, phase 5).
   helper after 30 s; killed in mid-scan, it left fprintd unable to close
   the sensor ("transfer timed out", then "Device 06cb:00f0 is already
   open"), and no fingerprint worked anywhere until `systemctl restart
-  fprintd` (2026-12-17 and 2026-12-21). Fix: no pam_fprintd in `login`;
-  greetd, whose stack only had `substack login`, gets its own rule ahead
-  of the substack.
-- **Check after the switch:** lock screen: touch, no Enter. Greeter: Enter
-  on an empty field, touch, asked once. sudo and polkit as before. If it
+  fprintd` (2026-12-17 and 2026-12-21). Fix: no pam_fprintd in `login`.
+  greetd, whose stack only had `substack login`, takes login's auth rules
+  with pam_fprintd after pam_unix. (First try, pam_fprintd ahead of the
+  substack: a typed password sat unread until a touch, and the keyring
+  stayed locked.)
+- **Check after the switch:** lock screen: touch, no Enter. Greeter: typed
+  password logs in with no touch and unlocks the keyring; Enter on an
+  empty field, then touch. sudo and polkit as before. If it
   wedges again: `journalctl -u fprintd -b | grep 'already open'`, then
   `sudo systemctl restart fprintd`.
 

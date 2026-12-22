@@ -9,8 +9,8 @@
 #
 # Biometric auth needs nothing here beyond fingerprint.nix (nostrum) or
 # facial-auth.nix (datum). greetd runs the PAM conversation: its stack is
-# `substack login`, with Gaze inside `login` on datum, and on nostrum its
-# own pam_fprintd ahead of the substack (fingerprint.nix explains why).
+# `substack login`, with Gaze inside `login` on datum; on nostrum its auth
+# is login's rules with pam_fprintd after pam_unix (fingerprint.nix).
 # The greeter only relays PAM's prompts. What it does need is
 # allow_empty_password: by default it ignores Enter on an empty field, and
 # it only starts PAM (greetd create_session) on a submit. With it on, Enter
