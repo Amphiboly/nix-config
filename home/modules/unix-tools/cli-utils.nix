@@ -31,6 +31,11 @@
     unzip
     which
 
+    # PDF checks: pdffonts (every font embedded and subset?), pdfinfo
+    # (page size, page count, version). Was the Misquotation book's dev
+    # shell until 2026-12-22.
+    poppler-utils
+
     # wget2: faster/HTTP2-capable successor to wget. Nixpkgs only installs
     # the wget2 binary, so symlink it as `wget` too -- scripts and muscle
     # memory both key on that name, and a shellAlias wouldn't cover scripts.
