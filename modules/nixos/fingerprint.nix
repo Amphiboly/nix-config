@@ -16,14 +16,13 @@
 #
 # Enabling fprintd turns on pam_fprintd in every PAM service by default
 # (security.pam.services.<name>.fprintAuth), as `sufficient` ahead of the
-# password, so sudo, polkit and Noctalia's lock screen ("login") accept a
-# finger. It waits for a touch before falling through to the password; how
-# that looks in noctalia-greeter and the lock screen is to be checked after
-# install.
+# password, so sudo and polkit accept a finger. It waits for a touch before
+# falling through to the password. Two exceptions, below: `login` and
+# greetd.
 #
 # The only biometric on nostrum: Gaze (face) was dropped 2026-11-28, so no
 # stack waits on a camera first.
-_: {
+{config, ...}: {
   services.fprintd.enable = true;
 
   local.stateDirectories = [
@@ -33,8 +32,29 @@ _: {
     }
   ];
 
-  # greetd's own stack includes `login` (substack), which already asks for
-  # the finger. Asking in greetd too would mean waiting for a touch twice
-  # before the password prompt (datum learned this with Gaze, 2026-10-17).
-  security.pam.services.greetd.fprintAuth = false;
+  # The lock screen: Noctalia drives the reader itself, over fprintd's D-Bus
+  # API ([lockscreen] fingerprint, on by default), so `login`, the PAM
+  # service its lock screen runs (fixed at Noctalia's build time), has no
+  # pam_fprintd. Noctalia expects that (lock_screen.cpp: the two "can't
+  # share the sensor"). With both, Enter on the lock screen ran pam_fprintd
+  # in noctalia-pam-helper, which Noctalia kills after 30 s; killed in
+  # mid-scan, it left fprintd unable to close the sensor ("transfer timed
+  # out", then "Device 06cb:00f0 is already open"), with no fingerprint
+  # anywhere until `systemctl restart fprintd` (2026-12-17 and 2026-12-21).
+  # Now: touch the reader on the lock screen, no Enter. Console logins use
+  # `login` too and so take the password only.
+  security.pam.services.login.fprintAuth = false;
+
+  # The login screen: greetd's stack is `substack login`, which no longer
+  # asks for the finger, so greetd asks itself. nixpkgs' greetd module turns
+  # off the default rules (useDefaultRules = false), so fprintAuth adds
+  # nothing there and the rule is spelled out, as nixpkgs writes it for the
+  # other stacks. It has to come before the substack: once the substack has
+  # failed on an empty password, a later `sufficient` rule can't rescue the
+  # login. Enter on the empty field, then touch, as before.
+  security.pam.services.greetd.rules.auth.fprintd = {
+    control = "sufficient";
+    modulePath = "${config.services.fprintd.package}/lib/security/pam_fprintd.so";
+    order = config.security.pam.services.greetd.rules.auth.login.order - 10;
+  };
 }

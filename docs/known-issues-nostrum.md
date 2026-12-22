@@ -49,13 +49,19 @@ first days (also in `~/Projects/manage/nostrum/conversion-plan.md`, phase 5).
 ### Fingerprint reader in the greeter and lock screen
 - **Where:** `modules/nixos/fingerprint.nix`,
   `modules/nixos/desktop/noctalia-greeter.nix`
-- **Check:** enroll (`fprintd-enroll`), then sudo, polkit, the lock screen
-  and the greeter: Enter on an empty field, touch. The greeter must ask
-  once (greetd's own fprintAuth is off; it comes through `substack login`).
-  How noctalia-greeter and the lock screen show pam_fprintd's prompts is
-  unknown until then.
-- **Before the wipe:** `fprintd-delete rik` on Fedora, so the sensor holds no
-  prints fprintd doesn't know about.
+- **2026-12-22:** the lock screen used the reader twice: Noctalia's own
+  fingerprint code over fprintd's D-Bus API, and pam_fprintd in `login`
+  through noctalia-pam-helper when Enter was pressed. Noctalia kills the
+  helper after 30 s; killed in mid-scan, it left fprintd unable to close
+  the sensor ("transfer timed out", then "Device 06cb:00f0 is already
+  open"), and no fingerprint worked anywhere until `systemctl restart
+  fprintd` (2026-12-17 and 2026-12-21). Fix: no pam_fprintd in `login`;
+  greetd, whose stack only had `substack login`, gets its own rule ahead
+  of the substack.
+- **Check after the switch:** lock screen: touch, no Enter. Greeter: Enter
+  on an empty field, touch, asked once. sudo and polkit as before. If it
+  wedges again: `journalctl -u fprintd -b | grep 'already open'`, then
+  `sudo systemctl restart fprintd`.
 
 ### TPM2 + PIN unlock
 - **Where:** `hosts/nostrum/disko-config.nix`

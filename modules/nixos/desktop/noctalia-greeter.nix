@@ -7,15 +7,15 @@
 # come from nixpkgs (services.displayManager.noctalia-greeter), not the
 # upstream flake: same version, and cache.nixos.org has it.
 #
-# Fingerprint auth needs nothing here beyond fingerprint.nix. greetd runs
-# the PAM conversation and its stack is `substack login`, where pam_fprintd
-# sits ahead of pam_unix; the greeter only relays PAM's prompts. What it
-# does need is allow_empty_password: by default it ignores Enter on an
-# empty field, and it only starts PAM (greetd create_session) on a submit.
-# With it on, Enter on an empty field starts PAM and a touch logs in; typing
-# the password and pressing Enter works as usual. (Written for Gaze on
-# datum; how pam_fprintd's prompts look in this greeter is to be checked
-# after install, nostrum conversion-plan.md phase 5.)
+# Biometric auth needs nothing here beyond fingerprint.nix (nostrum) or
+# facial-auth.nix (datum). greetd runs the PAM conversation: its stack is
+# `substack login`, with Gaze inside `login` on datum, and on nostrum its
+# own pam_fprintd ahead of the substack (fingerprint.nix explains why).
+# The greeter only relays PAM's prompts. What it does need is
+# allow_empty_password: by default it ignores Enter on an empty field, and
+# it only starts PAM (greetd create_session) on a submit. With it on, Enter
+# on an empty field starts PAM and a touch or a look logs in; typing the
+# password and pressing Enter works as usual.
 # request_timeout (how long the greeter waits for each greetd reply) stays
 # at its default of 60 s.
 #
