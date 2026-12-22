@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # File: deploy.sh
+# 2026-12-22: Optional datum deploy (deploy-datum boot or switch) after
+#   nostrum is activated.
 # 2026-12-15: Clean revision stamps (as the nightly upgrade): a warning
 #   before building over uncommitted changes, and after an update the lock
 #   is committed (with the package changes) and the system built again at
@@ -171,6 +173,35 @@ nh os "$mode" --diff never ./result
 # upstream with no dated releases, a fresh hash mismatch) on the next
 # unrelated update, with no local edit to explain why.
 rm -f ./result
+
+# =========================================================================
+# 4a. Deploy datum (optional)
+# =========================================================================
+# datum is built here and deployed from here (deploy-host.nix), from the
+# same checkout and so the same lock. deploy-datum builds as rik, then asks
+# for sudo to copy and activate. boot is the default, as in deploy-datum
+# itself: a switch can cut a running session short. A failure (datum
+# asleep, off the tailnet) is reported and the script goes on; rerun
+# `deploy-datum` by hand later.
+if command -v deploy-datum &> /dev/null; then
+    echo -e "\nDATUM"
+    echo "--------------------------------------------------"
+    # A boot here usually came from the preview (a new mount, say). If the
+    # change is in a shared module, datum carries the same risk, and it's
+    # remote: an emergency shell there can't be reached from here.
+    if [[ "$mode" == boot ]]; then
+        echo "nostrum was staged for boot, not switched; if that was for a shared change, boot datum too."
+    fi
+    read -rp "Deploy to datum: [b]oot, [s]witch, or [n]o? (b/s/N): " datum_choice </dev/tty
+    datum_mode=""
+    case "$datum_choice" in
+        [Bb]*) datum_mode=boot ;;
+        [Ss]*) datum_mode=switch ;;
+    esac
+    if [[ -n "$datum_mode" ]]; then
+        deploy-datum "$datum_mode" || echo "deploy-datum $datum_mode failed; nostrum is unaffected."
+    fi
+fi
 
 # =========================================================================
 # 5. Firmware Update Check (fwupd/LVFS)
