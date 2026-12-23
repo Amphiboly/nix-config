@@ -14,11 +14,16 @@
     loader = {
       systemd-boot = {
         enable = true;
-        # Let systemd-boot pick a suitable firmware text mode. The glyphs are a
-        # fixed firmware bitmap font, so a higher-res mode means more columns:
-        # the default ("keep") inherits a low-res mode that truncates entry
-        # titles. On this HP "auto" selects mode 3, which fits them. (Mode 3
-        # can't be named directly: nixpkgs' enum omits it.)
+        # The boot menu's text mode (lanzaboote copies this into its
+        # loader.conf; secure-boot.nix). The glyphs are the firmware's
+        # bitmap font, so the mode decides how big the text looks, and
+        # `r` at the menu cycles through the modes to compare. "auto"
+        # lets systemd-boot pick; the default ("keep") inherits a mode
+        # that truncated entry titles on the old datum. A host that wants
+        # a particular mode sets boot.lanzaboote.settings.console-mode
+        # (datum: 3), since nixpkgs' enum here omits 3 and 4. nostrum's
+        # firmware draws the same small font in all seven of its modes
+        # (tried 2026-12-23), so it stays on auto.
         consoleMode = "auto";
       };
       efi.canTouchEfiVariables = true;

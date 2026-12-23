@@ -36,6 +36,12 @@ _: {
 
   networking.hostName = "datum";
 
+  # Boot menu text: of the firmware's four modes, 3 reads best (2 is
+  # fine too); chosen with `r` at the menu, 2026-12-23. Set in
+  # lanzaboote's loader.conf directly: systemd-boot.consoleMode's enum
+  # has no "3" (boot.nix).
+  boot.lanzaboote.settings.console-mode = "3";
+
   # No working copy of the repo here: datum is deployed from nostrum. nh,
   # nixd, mksecrets and Noctalia's nix widgets leave themselves out.
   local.repo = null;
