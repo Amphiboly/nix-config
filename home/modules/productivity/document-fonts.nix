@@ -9,9 +9,11 @@
 # owns, NOT for redistribution -- their bytes must never enter git history
 # or the Nix store. They live outside the repo in
 # ~/.local/share/fonts-private/, carried by the home backup and restored
-# with the home; Home Manager just symlinks to them out-of-store, and
-# OSFONTDIR points ConTeXt at the same directory. A fresh clone builds
-# without them; the links dangle until the files are back.
+# with the home. A fontconfig file adds that directory to fontconfig's
+# search path, and OSFONTDIR points ConTeXt at it too. A fresh clone
+# builds without them; fontconfig skips the directory until the files
+# are back. (Until 2026-12-23 Home Manager linked each file into
+# ~/.local/share/fonts instead.)
 {
   pkgs,
   lib,
@@ -20,7 +22,6 @@
 }: let
   fontAssetsDir = ../../../assets/fonts;
   windowsFontsDir = config.home.homeDirectory + "/.local/share/fonts-private";
-  windowsFontFiles = ["msjh.ttc" "msjhbd.ttc" "msjhl.ttc" "times.ttf"];
 
   unifrakturMaguntia =
     pkgs.runCommand "unifraktur-maguntia" {
@@ -32,16 +33,26 @@
         -d $out/share/fonts/truetype
     '';
 in {
-  fonts.fontconfig.enable = true;
+  fonts.fontconfig = {
+    enable = true;
+    # ~/.config/fontconfig/conf.d/10-hm-fonts-private.conf
+    configFile.fonts-private = {
+      # Explicit: with home.stateVersion below 26.11, Home Manager leaves a
+      # new configFile entry off by default (and warns).
+      enable = true;
+      priority = 10;
+      text = ''
+        <?xml version="1.0"?>
+        <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
+        <fontconfig>
+          <dir>${windowsFontsDir}</dir>
+        </fontconfig>
+      '';
+    };
+  };
 
   home = {
     packages = [pkgs.libertinus unifrakturMaguntia];
-
-    file = lib.listToAttrs (map (name: {
-        name = ".local/share/fonts/${name}";
-        value.source = config.lib.file.mkOutOfStoreSymlink "${windowsFontsDir}/${name}";
-      })
-      windowsFontFiles);
 
     # ConTeXt (LMTX) doesn't read fontconfig; it scans OSFONTDIR itself, so
     # the same font set needs to be surfaced here too. Run `mtxrun
