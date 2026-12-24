@@ -68,9 +68,20 @@ in {
       "${community}/cursor/shake-locator/effect.toml" # rings when the mouse is shaken
       "${community}/animation/sky-manipulation/effect.toml" # open/close: space fold
       "${community}/animation/wobbly-lifecycle/effect.toml" # open/close: elastic sheet
+      #     "${bundled}/backdrop/liquid-glass/effect.toml" # liquid glass backdrop
     ];
 
     effects.cursor = "cursor.shake-locator";
+
+    #   # The following shows the current and default values
+    #   effects.backdrop = {
+    #     refraction = 24; # default 24
+    #     bezel = 24; # default 24
+    #     dispersion = 0.1; # default 0.1
+    #     highlight = 0.5; # default 0.5
+    #     outline = 0.5; # default 0.5
+    #     tint = "#FFFFFFF0F"; # default "#FFFFFF0F"
+    #   };
 
     animation = {
       windows_in = {effect = openClose;} // timing."in";
@@ -83,3 +94,4 @@ in {
     };
   };
 }
+
