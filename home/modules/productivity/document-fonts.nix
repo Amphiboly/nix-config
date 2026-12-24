@@ -55,8 +55,9 @@ in {
     packages = [pkgs.libertinus unifrakturMaguntia];
 
     # ConTeXt (LMTX) doesn't read fontconfig; it scans OSFONTDIR itself, so
-    # the same font set needs to be surfaced here too. Run `mtxrun
-    # --generate` after any change before ConTeXt will pick it up.
+    # the same font set needs to be surfaced here too. After any change,
+    # run `mtxrun --script fonts --reload` (and the same with
+    # `--engine=luatex` for MkIV) before using a font by name.
     sessionVariables.OSFONTDIR = lib.concatStringsSep ":" [
       "${pkgs.libertinus}/share/fonts"
       "${unifrakturMaguntia}/share/fonts"

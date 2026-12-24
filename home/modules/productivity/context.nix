@@ -1,10 +1,10 @@
 # home/modules/productivity/context.nix
 #
-# ConTeXt LMTX, the real thing fetched from upstream at build time (see
-# ../../../pkgs/context-lmtx for why it replaces texlive.context, frozen
-# to TeX Live's yearly release, and how to update it). Its fonts
-# (OSFONTDIR) are set up in document-fonts.nix. Moved out of office.nix on
-# 2026-12-23.
+# ConTeXt LMTX (and MkIV, through `context --luatex`), built from a pinned
+# commit of the contextgarden mirror instead of texlive.context, frozen to
+# TeX Live's yearly release; ../../../pkgs/context-lmtx says how to update
+# it. Its fonts (OSFONTDIR) are set up in document-fonts.nix. Moved out of
+# office.nix on 2026-12-23.
 #
 # The manuals ship inside the distribution (doc/context/documents), but
 # at a store path that changes with every update, and the standalone
