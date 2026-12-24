@@ -32,6 +32,7 @@
     ./home/modules/media/tera.nix
     ./home/modules/productivity/maud.nix
     ./home/modules/productivity/office.nix
+    ./home/modules/productivity/context.nix
     ./home/modules/productivity/okular.nix
     ./home/modules/productivity/document-fonts.nix
     ./home/modules/productivity/thunderbird.nix
