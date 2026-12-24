@@ -7,6 +7,9 @@ _: {
   imports = [
     # RDP profile and launcher for the Windows 11 guest on this machine.
     ../../home/modules/desktop-integration/rdp-nostrum11.nix
+    # Claude Code skill for the ConTeXt reference corpus kept in
+    # ~/.local/share/context-corpus on this machine.
+    ../../home/modules/productivity/context-corpus.nix
   ];
 
   # Outputs (umbriel.nix has the rest of the compositor config).
