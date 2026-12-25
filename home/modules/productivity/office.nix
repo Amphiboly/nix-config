@@ -12,7 +12,6 @@
     (pkgs.callPackage ../../../pkgs/pandoc-bin {})
     typst
     zathura
-    zettlr
     # zotero: Zotero 10 runs on Firefox ESR 140, which is end-of-life, so
     # nixpkgs marks it insecure and refuses to evaluate it. Waiting for a
     # Zotero on a supported ESR rather than allowing it. See docs/known-issues.md.
