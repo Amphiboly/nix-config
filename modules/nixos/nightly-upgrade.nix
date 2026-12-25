@@ -117,9 +117,9 @@
   # nixpkgs picks up the same patch without a version bump, the build fails
   # on the doubly applied patch instead, and the failure alert says so.)
   # Keep in step with docs/known-issues.md section 1.
-  patchPins = {
-    cups = "2.4.20"; # OpenPrinting/cups#1751, printing.nix
-  };
+  # None at the moment: cups's (OpenPrinting/cups#1751) went on
+  # 2026-12-25 with 2.4.21.
+  patchPins = {};
   patchPinLines = lib.mapAttrsToList (name: version: "${name} ${version}") patchPins;
 
   toplevel = "${repo}#nixosConfigurations.${config.networking.hostName}.config.system.build.toplevel";
@@ -359,6 +359,7 @@
           | "\(.key) \(.value.original.owner)/\(.value.original.repo) \(.value.original.ref)"' "$lock")
       # PR-gated pins.
       while read -r name pr; do
+        [ -n "$name" ] || continue # an empty list still prints one line
         if ! jq -e --arg n "$name" '.nodes.root.inputs[$n]' "$lock" >/dev/null; then
           echo "$name: no longer in flake.lock; remove it from prPins in nightly-upgrade.nix"
           pins_attention=1
@@ -391,9 +392,10 @@
             ;;
           *) echo "$name: NixOS/nixpkgs#$pr merged $merged, not in nixos-unstable yet" ;;
         esac
-      done < <(printf '%s\n' ${lib.escapeShellArgs prPinLines})
+      done <<<${lib.escapeShellArg (lib.concatStringsSep "\n" prPinLines)}
       # Fork pins: an input on a fork branch, waiting on an upstream PR.
       while read -r name ref; do
+        [ -n "$name" ] || continue
         upstream=''${ref%#*} pr=''${ref#*#}
         if ! jq -e --arg n "$name" '.nodes.root.inputs[$n]' "$lock" >/dev/null; then
           echo "$name: no longer in flake.lock; remove it from forkPins in nightly-upgrade.nix"
@@ -415,9 +417,10 @@
         else
           echo "$name: on a fork, waits on $ref (still open)"
         fi
-      done < <(printf '%s\n' ${lib.escapeShellArgs forkPinLines})
+      done <<<${lib.escapeShellArg (lib.concatStringsSep "\n" forkPinLines)}
       # Locally patched packages: compare with the freshly locked nixpkgs.
       while read -r name patched; do
+        [ -n "$name" ] || continue
         if ! current=$(as_user nix eval --raw "$REPO#nixosConfigurations.${config.networking.hostName}.pkgs.$name.version" 2>/dev/null); then
           echo "$name: patched locally for $patched (version check failed)"
         elif [ "$current" = "$patched" ]; then
@@ -426,7 +429,7 @@
           echo "$name: nixpkgs now has $current (patched locally for $patched); check whether the patch can go"
           pins_attention=1
         fi
-      done < <(printf '%s\n' ${lib.escapeShellArgs patchPinLines})
+      done <<<${lib.escapeShellArg (lib.concatStringsSep "\n" patchPinLines)}
     }
     check_pins >"$report/pins" 2>&1 || echo "(pin check stopped partway)" >>"$report/pins"
     cat "$report/pins"

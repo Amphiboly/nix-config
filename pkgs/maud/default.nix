@@ -12,12 +12,11 @@
 # Upstream patches xattr 0.2.3 from its own tree (patches/), which the
 # source tarball carries, so the vendored crates build as upstream's do.
 #
-# `maud --version` says 0.3.0 at the v0.4.0 tag: upstream bumped the
-# workspace version but not the crates'. The tag is what counts.
-#
 # Tests are off: some open documents through GPUI, which needs a display.
 #
-# UPDATING: bump `version`, set `hash` and `cargoHash` to "" (lib.fakeHash),
+# UPDATING: bump `version`, point `rev` at the release's commit (`gh api
+# repos/ikarius/maud/commits/v<version> --jq .sha`), set `hash` and
+# `cargoHash` to "" (lib.fakeHash),
 # then
 #
 #   nix build .#maud
@@ -37,18 +36,22 @@
   wayland,
   vulkan-loader,
 }:
-rustPlatform.buildRustPackage (finalAttrs: {
+rustPlatform.buildRustPackage {
   pname = "maud";
   version = "0.4.0";
 
   src = fetchFromGitHub {
     owner = "ikarius";
     repo = "maud";
-    tag = "v${finalAttrs.version}";
-    hash = "sha256-86CqYCX0fJ2Npc4CynYkV55lJaihKB9FeYrlWojpvak=";
+    # The v0.4.0 release commit. By commit, not tag: the tag was re-created
+    # the morning after this was first pinned (2026-12-15), which changed
+    # the tag's tarball and failed the build once the old copy was
+    # garbage-collected (2026-12-25).
+    rev = "af9f9d589b37a1544eb972fb95735ec11936b7da";
+    hash = "sha256-638ei7jehDR6tyNyO2aG6Y4m3B5T6sMbZKUKMosdmII=";
   };
 
-  cargoHash = "sha256-8iBWT2ADc1nCxXMHL+dxSEt5DIfXgYy/2G8AH0tmxLg=";
+  cargoHash = "sha256-1lHofyYcCT1/F1mDAdDHln0e1a51fdnGF+L1KDeBKlM=";
 
   cargoBuildFlags = ["-p" "maud"];
 
@@ -74,4 +77,4 @@ rustPlatform.buildRustPackage (finalAttrs: {
     mainProgram = "maud";
     platforms = lib.platforms.linux;
   };
-})
+}
