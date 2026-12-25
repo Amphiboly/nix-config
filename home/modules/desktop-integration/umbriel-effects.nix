@@ -18,6 +18,7 @@
 #   umbriel config set animation.windows_out.effect "'reveal'"
 # To change the default, edit openClose below and switch.
 {
+  lib,
   pkgs,
   inputs,
   ...
@@ -68,20 +69,40 @@ in {
       "${community}/cursor/shake-locator/effect.toml" # rings when the mouse is shaken
       "${community}/animation/sky-manipulation/effect.toml" # open/close: space fold
       "${community}/animation/wobbly-lifecycle/effect.toml" # open/close: elastic sheet
-      #     "${bundled}/backdrop/liquid-glass/effect.toml" # liquid glass backdrop
+      "${bundled}/backdrop/liquid-glass/effect.toml" # backdrop: liquid glass (rules below)
     ];
 
     effects.cursor = "cursor.shake-locator";
 
-    #   # The following shows the current and default values
-    #   effects.backdrop = {
-    #     refraction = 24; # default 24
-    #     bezel = 24; # default 24
-    #     dispersion = 0.1; # default 0.1
-    #     highlight = 0.5; # default 0.5
-    #     outline = 0.5; # default 0.5
-    #     tint = "#FFFFFFF0F"; # default "#FFFFFF0F"
-    #   };
+    # Liquid glass (added 2026-12-26, on trial): a backdrop effect, chosen
+    # per surface by backdrop_effect in a layer or window rule rather than
+    # under [effects]. It replaces the native blur behind those surfaces
+    # and samples the live scene, so it costs more than the optimized blur
+    # umbriel.nix keeps elsewhere (which datum's 4K panel needed); try it
+    # on nostrum before datum. Its lens settings live in the preset's own
+    # [effects.preset.liquid-glass.glass] table (defaults: refraction 24,
+    # bezel 24, dispersion 0.1, highlight 0.5, outline 0.5, tint
+    # "#FFFFFF0F"), and its frosting in backdrop_input.blur_radius (0 =
+    # clear, 5 = frosted); upstream tunes them in a copy of the preset.
+    # To switch it off, set backdrop_effect = "off" in the rules below.
+    # https://docs.noctalia.dev/umbriel/effects/ (Liquid glass)
+    #
+    # mkAfter: these rules come after umbriel.nix's, so that where both
+    # set a key (blur_ignore_alpha), these win.
+    layer_rule = lib.mkAfter [
+      {
+        match.namespace = "^noctalia-(bar-.*|notification|dock|panel|attached-panel|osd)$";
+        backdrop_effect = "liquid-glass";
+        blur_ignore_alpha = 0.0; # as upstream's example: lens the whole surface
+      }
+    ];
+    window_rule = lib.mkAfter [
+      # kitty is the one translucent window (background_opacity 0.95).
+      {
+        match.app_id = "^kitty$";
+        backdrop_effect = "liquid-glass";
+      }
+    ];
 
     animation = {
       windows_in = {effect = openClose;} // timing."in";
@@ -94,4 +115,3 @@ in {
     };
   };
 }
-

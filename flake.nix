@@ -103,15 +103,23 @@
     # noctalia tracks the `cachix` branch, which only advances to commits
     # upstream CI has built and tested.
     noctalia.url = "github:noctalia-dev/noctalia/cachix";
-    # TEMPORARY PIN (2026-12-20): umbriel's 12-20 lock bump (c584df83) moved
-    # its nixpkgs to libinput 1.33.0, whose touchpad tap code asserts
-    # (`tp->tap.nfingers_down <= tp->nfingers_down`) and aborts the
-    # compositor -- session gone within minutes (libinput #1396; fixed in
-    # 1.33.1, nixpkgs PR #603775). 920f4fb2 is the last rev built against
-    # libinput 1.31.3. Unpin (back to plain github:noctalia-dev/umbriel)
-    # once umbriel's lock carries libinput >= 1.33.1: check with
+    # TEMPORARY FOLLOW (2026-12-26): umbriel builds against OUR nixpkgs.
+    # Its 12-20 lock bump (c584df83) moved its nixpkgs to libinput 1.33.0,
+    # whose touchpad tap code asserts (`tp->tap.nfingers_down <=
+    # tp->nfingers_down`) and aborts the compositor -- session gone within
+    # minutes (libinput #1396; fixed in 1.33.1, nixpkgs PR #603775;
+    # reported as noctalia-dev/umbriel#1295). From 12-20 to 12-26 the
+    # input was pinned to 920f4fb2, the last rev built against libinput
+    # 1.31.3; it was unpinned for the backdrop effects (liquid glass,
+    # umbriel-effects.nix), with our nixpkgs (libinput 1.33.1) instead of
+    # its lock. The cost: umbriel.cachix.org builds against umbriel's own
+    # lock, so umbriel compiles here. Drop the follows line once umbriel's
+    # lock carries libinput >= 1.33.1: check with
     #   nix eval --raw --impure --expr '(builtins.getFlake "github:noctalia-dev/umbriel").inputs.nixpkgs.legacyPackages.x86_64-linux.libinput.version'
-    umbriel.url = "github:noctalia-dev/umbriel/920f4fb27fb49f900dc3b89e8bef3b35304f47b0";
+    umbriel = {
+      url = "github:noctalia-dev/umbriel";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # Community GLSL effects for Umbriel (home/modules/desktop-integration/
     # umbriel-effects.nix). Not a flake: just files, used from the store.
     community-umbriel-shaders = {
