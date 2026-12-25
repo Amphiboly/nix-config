@@ -88,12 +88,18 @@ in {
     # https://docs.noctalia.dev/umbriel/effects/ (Liquid glass)
     #
     # mkAfter: these rules come after umbriel.nix's, so that where both
-    # set a key (blur_ignore_alpha), these win.
+    # set a key, these win.
+    #
+    # Not the bar (2026-12-26): it has no background and opaque capsules,
+    # so the glass has nothing to show through. With blur_ignore_alpha at
+    # 0.0 (upstream's example) its whole transparent rectangle became one
+    # lens, whose edge showed as a thin border; at umbriel.nix's 0.4 the
+    # lens sat behind the opaque capsules, invisible. The bar keeps its
+    # native blur.
     layer_rule = lib.mkAfter [
       {
-        match.namespace = "^noctalia-(bar-.*|notification|dock|panel|attached-panel|osd)$";
+        match.namespace = "^noctalia-(notification|dock|panel|attached-panel|osd)$";
         backdrop_effect = "liquid-glass";
-        blur_ignore_alpha = 0.0; # as upstream's example: lens the whole surface
       }
     ];
     window_rule = lib.mkAfter [
