@@ -245,6 +245,17 @@
       luciole-scripts = pkgs.callPackage ./pkgs/luciole-scripts {};
     };
 
+    # `nix flake check` builds these, and so does the nightly
+    # (nightly-upgrade.nix), which reports a failure without failing the
+    # night. ConTeXt typesets a page with each engine: LMTX, and MkIV on
+    # LuaTeX, which moves with nixpkgs rather than with ConTeXt's pin.
+    checks.${system} = let
+      inherit (inputs.self.packages.${system}.context-lmtx) tests;
+    in {
+      context-lmtx-hello = tests.hello;
+      context-lmtx-hello-mkiv = tests.hello-mkiv;
+    };
+
     # `nix fmt` / `nix fmt -- --check .` -- reformats the whole tree with
     # alejandra (also nixd's formatter in vim, home/modules/editors/vim.nix).
     formatter.${system} = pkgs.alejandra;

@@ -64,6 +64,13 @@
 #   closed. Any of these adds "pinned inputs need a look"
 #   to the subject. A failed GitHub query just says so; this
 #   check never fails the run.
+# - Flake checks (added 2026-12-24): after staging, every check in the
+#   flake's checks.<system> (for now, ConTeXt typesetting a page with LMTX
+#   and with MkIV) is built at the night's lock. A failure adds "checks
+#   failed" to the subject and the tail of its log to the report, and
+#   never fails the run: the lock and the staged generations stand, since
+#   a broken tool shouldn't hold back the system. A check whose inputs
+#   didn't move is already in the store and costs nothing.
 #
 # Schedule: 03:00, clear of rustic (00:15) and btrbk (hourly, on the hour,
 # done in seconds). Only on AC
@@ -116,6 +123,7 @@
   patchPinLines = lib.mapAttrsToList (name: version: "${name} ${version}") patchPins;
 
   toplevel = "${repo}#nixosConfigurations.${config.networking.hostName}.config.system.build.toplevel";
+  inherit (pkgs.stdenv.hostPlatform) system;
 
   # Other hosts to build and stage: names, and a case statement mapping
   # each to its activator.
@@ -300,6 +308,32 @@
       fi
     done
 
+    echo "== flake checks"
+    # Never fatal: every failure is caught here and only reported.
+    checks_failed=()
+    run_checks() {
+      local names name log
+      if ! names=$(as_user nix eval --raw "$REPO#checks.${system}" \
+          --apply 'cs: builtins.concatStringsSep "\n" (builtins.attrNames cs)' 2>"$report/checks-eval"); then
+        echo "Could not list the checks:"
+        tail -n 20 "$report/checks-eval" | sed 's/^/    /'
+        checks_failed+=("(listing)")
+        return
+      fi
+      [ -n "$names" ] || { echo "(none)"; return; }
+      while read -r name; do
+        if log=$(as_user nix build --no-link "$REPO#checks.${system}.$name" 2>&1 </dev/null); then
+          echo "$name: ok"
+        else
+          echo "$name: FAILED"
+          echo "$log" | tail -n 30 | sed 's/^/    /'
+          checks_failed+=("$name")
+        fi
+      done <<<"$names"
+    }
+    run_checks >"$report/checks"
+    cat "$report/checks"
+
     echo "== pinned inputs"
     # Never fatal: called in an || context, and every query has its own
     # fallback line. Sets pins_attention=1 when something can be bumped or
@@ -408,6 +442,9 @@
     for h in "''${not_staged[@]}"; do
       subject="$subject; $h not staged"
     done
+    if [ "''${#checks_failed[@]}" -gt 0 ]; then
+      subject="$subject; checks failed"
+    fi
     if [ "$pins_attention" = 1 ]; then
       subject="$subject; pinned inputs need a look"
     fi
@@ -452,6 +489,9 @@
         echo "Changes vs its last deploy from ${host}:"
         cat "$report/$h.vs-prev"
       done
+      echo
+      echo "== Flake checks"
+      cat "$report/checks"
       echo
       echo "== Pinned inputs"
       cat "$report/pins"
