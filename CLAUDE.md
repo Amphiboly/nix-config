@@ -166,8 +166,11 @@ without `deploy-target.nix`), switch it from GitHub on datum itself:
 - `gaze doctor`: run it as rik from datum's graphical session, not with
   sudo (under sudo it looks for root's PipeWire session and reports a
   meaningless error). Two lines are expected: the "State storage" warning
-  (no PCR policy on the TPM-sealed key; `/var/lib/gaze` is on LUKS) and
-  "Keyring: off". If it ever claims `pam_gaze.so is not installed`, that is
+  and "Keyring: off". The warning is only doctor running as rik: it can't
+  stat inside `/var/lib/gaze` (root, 0700), and an unreadable path counts
+  as "could not verify". gazed makes the same check as root at startup and,
+  since 0.7.0, sees btrfs on LUKS as encrypted: no storage warning in
+  `journalctl -u gazed` means all is well. If it ever claims `pam_gaze.so is not installed`, that is
   false: NixOS references PAM modules by store path. Do not "reinstall the
   base package".
 - NVIDIA: don't add nouveau back on nostrum or set udev runtime-PM rules
