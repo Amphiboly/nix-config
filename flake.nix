@@ -135,10 +135,15 @@
     # (greetd, login).
     # Pinned to a release tag; bump the tag by hand. The default branch
     # takes several Renovate commits a day (lock-file maintenance, deps
-    # bumps), and with no binary cache each one meant a full Rust build.
-    # Releases are roughly weekly. nixpkgs bumps still rebuild it.
+    # bumps), and each one meant a full Rust build. Releases are roughly
+    # weekly. nixpkgs bumps still rebuild it (~13 min on nostrum).
+    # Since 0.7.0 upstream publishes release builds to a binary cache
+    # (packages.gundulabs.com/nix), but only for gaze on its own nixpkgs,
+    # i.e. without the follows. Declined 2026-12-26: it would mean trusting
+    # their build machine for a root daemon and a PAM module, and older
+    # onnxruntime/opencv, to save a build the nightly does at 03:00.
     gaze = {
-      url = "github:GunduLabs/gaze/v0.6.2";
+      url = "github:GunduLabs/gaze/v0.7.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
