@@ -4,8 +4,10 @@
 # Syncthing peers. Imported for rik by hosts/datum/default.nix, on top of
 # ../../home.nix (via ../common.nix).
 _: {
-  # Outputs (umbriel.nix has the rest of the compositor config).
-  programs.umbriel.settings.output = {
+  # Outputs: the seed for ~/.config/umbriel/outputs.toml, written only
+  # when that file is missing; the Umbriel Displays plugin owns it after
+  # that (umbriel-outputs.nix).
+  local.umbriel.outputs = {
     # 3840x2160 panel, 34 cm wide.
     eDP-1 = {
       scale = 1.75;

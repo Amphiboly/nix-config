@@ -12,8 +12,10 @@ _: {
     ../../home/modules/productivity/context-corpus.nix
   ];
 
-  # Outputs (umbriel.nix has the rest of the compositor config).
-  programs.umbriel.settings.output = {
+  # Outputs: the seed for ~/.config/umbriel/outputs.toml, written only
+  # when that file is missing; the Umbriel Displays plugin owns it after
+  # that (umbriel-outputs.nix).
+  local.umbriel.outputs = {
     # nostrum's 2880x1800 panel is as wide as datum's 3840x2160 (34 cm),
     # with three quarters of its pixels across: 4/3 here matches datum's
     # 1.75 in physical size (1.75 * 2880 / 3840 = 1.31) and gives a whole

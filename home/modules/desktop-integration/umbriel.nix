@@ -63,7 +63,8 @@ in {
       # read-only store link. Relative to ~/.config/umbriel.
       include.optional.files = ["noctalia.toml"];
 
-      # Outputs (scale, positions) are per machine: hosts/<name>/home.nix.
+      # Outputs: the Umbriel Displays plugin owns them, in outputs.toml
+      # (umbriel-outputs.nix); hosts/<name>/home.nix only seeds that file.
 
       # Smaller blur radius than the built-in default.
       appearance.blur.radius = 3;

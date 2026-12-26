@@ -50,6 +50,7 @@
     ./home/modules/desktop-integration/wallpapers.nix
     ./home/modules/desktop-integration/noctalia.nix
     ./home/modules/desktop-integration/umbriel.nix
+    ./home/modules/desktop-integration/umbriel-outputs.nix
     ./home/modules/desktop-integration/umbriel-effects.nix
     ./home/modules/desktop-integration/sdl-freerdp.nix
   ];
