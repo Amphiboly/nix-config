@@ -61,14 +61,19 @@
     # package set allows unfree itself, so following ours needs no
     # allowUnfree change and spares a second nixpkgs.
     #
-    # TEMPORARY (2026-12-08): our fork's bump-18.35363.2 branch. Upstream's
-    # auto-update has failed since 12-02 (the apt repo dropped InRelease)
-    # and is stuck on 6.28899.6; fix in tomsch/claude-desktop-nix#2. Once
-    # that is merged and upstream has bumped past 18.35363.2, go back to
-    # "github:tomsch/claude-desktop-nix" -- this branch never moves.
+    # TEMPORARY (2026-12-08): a branch of our fork, one per version
+    # (bump-<version>, from the previous one; version and hash in
+    # package.nix). Upstream's auto-update has failed since 12-02 (the apt
+    # repo dropped InRelease) and is stuck on 6.28899.6; fix in
+    # tomsch/claude-desktop-nix#2, unanswered and upstream dormant since
+    # 11-21. Once that is merged and upstream has bumped past ours, go back
+    # to "github:tomsch/claude-desktop-nix" -- these branches never move.
+    # (poeck/claude-desktop-nix-flake is no way out: stuck on 2.9939.4,
+    # its updates fail on the libpipewire that 20.x's claude-native needs,
+    # which our fork already supplies; checked 2026-12-26.)
     # The nightly report watches the PR (forkPins, nightly-upgrade.nix).
     claude-desktop = {
-      url = "github:Amphiboly/claude-desktop-nix/bump-18.35363.2";
+      url = "github:Amphiboly/claude-desktop-nix/bump-20.3155.1";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # Impermanence (IMPERMANENCE-PLAN.md, modules/nixos/impermanence.nix):

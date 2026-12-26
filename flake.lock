@@ -7,16 +7,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1796762803,
-        "narHash": "sha256-NfAh7ETvyZ969ZlBIKi++X4DJnmriRqSpiLF+2J5iCc=",
+        "lastModified": 1798304187,
+        "narHash": "sha256-snlVOWv9cOpkMHPv3UWLhYTVrukaVQTBboKK0darLcI=",
         "owner": "Amphiboly",
         "repo": "claude-desktop-nix",
-        "rev": "5f321dd6d760f299c41fee34491006609e2fd127",
+        "rev": "71064ea109989ae88b983a9dccef3833b4838fd5",
         "type": "github"
       },
       "original": {
         "owner": "Amphiboly",
-        "ref": "bump-18.35363.2",
+        "ref": "bump-20.3155.1",
         "repo": "claude-desktop-nix",
         "type": "github"
       }
