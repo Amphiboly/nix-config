@@ -49,9 +49,13 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # Luciole, Noctalia's own file manager, the GUI file manager since
-    # 2026-11-16 (modules/nixos/desktop/luciole.nix). Not in nixpkgs and no
-    # binary cache, so it builds here whatever it follows; following ours
-    # spares a second nixpkgs.
+    # 2026-11-16 (modules/nixos/desktop/luciole.nix). Not in nixpkgs.
+    # noctalia.cachix.org (already a substituter) has had every commit
+    # since early December, but built on luciole's own nixpkgs, so with
+    # the follows we compile it on each nixpkgs bump. Kept anyway
+    # (2026-12-26): a few minutes' build buys one copy of its libraries
+    # (Qt, codecs; closure ~1.3 GiB), kept current, instead of a second,
+    # older set beside ours.
     luciole = {
       url = "github:noctalia-dev/luciole";
       inputs.nixpkgs.follows = "nixpkgs";
