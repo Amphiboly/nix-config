@@ -30,8 +30,50 @@
 # and with it the colours. Only text, cursor and selection colours in the
 # scheme file are used. The palette is GitHub Light, chosen so all sixteen
 # colours stay readable on white.
-{config, ...}: {
+#
+# Background opacity follows Noctalia's light/dark mode (2026-12-26):
+# 0.85 suits light palettes, 0.4 dark ones, and kitty has only one
+# background_opacity. A Noctalia user template picks one of two one-line
+# files by mode and renders it to themes/noctalia-opacity.conf, included
+# last so it beats the asset's 0.95 (still the fallback before Noctalia's
+# first render). New windows read it at startup; its hook pushes the value
+# to running kittys over remote control (allow_remote_control socket-only,
+# listen_on unix:@kitty-{kitty_pid}, dynamic_background_opacity, all in
+# the asset). ctrl+shift+a then m/l nudges a window; then d resets it.
+{
+  config,
+  pkgs,
+  ...
+}: let
+  opacity = {
+    light = "0.85";
+    dark = "0.4";
+  };
+  opacityFile = mode: pkgs.writeText "kitty-opacity-${mode}.conf" "background_opacity ${opacity.${mode}}\n";
+  opacityOutput = "${config.xdg.configHome}/kitty/themes/noctalia-opacity.conf";
+  # Every kitty listens on @kitty-<pid> (abstract socket). kitty +kitten
+  # processes have none, so sockets, not process names, find the targets.
+  pushOpacity = pkgs.writeShellScript "kitty-push-opacity" ''
+    set -u
+    value=$(${pkgs.gawk}/bin/awk '$1 == "background_opacity" { print $2 }' ${opacityOutput})
+    [ -n "$value" ] || exit 0
+    for sock in $(${pkgs.iproute2}/bin/ss -xlH | ${pkgs.gnugrep}/bin/grep -o '@kitty-[0-9]*' | sort -u); do
+      ${pkgs.coreutils}/bin/timeout 3 ${pkgs.kitty}/bin/kitten @ --to "unix:$sock" \
+        set-background-opacity --all "$value" || true
+    done
+  '';
+in {
   home.sessionVariables.TERMINAL = "kitty";
+
+  programs.noctalia.settings.theme.templates.user.kitty_opacity = {
+    input_path = "${opacityFile "light"}";
+    input_path_modes = {
+      light = "${opacityFile "light"}";
+      dark = "${opacityFile "dark"}";
+    };
+    output_path = opacityOutput;
+    post_hook = "${pushOpacity}";
+  };
 
   programs.kitty = {
     enable = true;
@@ -49,6 +91,7 @@
     extraConfig = ''
       include themes/noctalia.conf
       include ${../../../assets/rik/kitty.conf}
+      include themes/noctalia-opacity.conf
     '';
   };
 
