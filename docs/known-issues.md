@@ -81,8 +81,14 @@ Last reviewed: 2026-12-21.
 - **Where:** `modules/nixos/firmware.nix`, `deploy.sh`
 - **What:** fwupd only runs the daemon. Updates go through `deploy.sh`'s
   prompt or `fwupdmgr` by hand (datum, deployed from nostrum, has no
-  `deploy.sh` run: `fwupdmgr` there). Whether nostrum's BIOS is offered
-  through LVFS is to be seen (`fwupdmgr get-updates`).
+  `deploy.sh` run: `fwupdmgr` there). nostrum's BIOS is on LVFS (HP's V70
+  family, as a UEFI capsule applied at reboot, on AC only; checked
+  2026-12-27, current at 01.13.01). A BIOS update changes PCR 7: after
+  it, unlock with the passphrase once and re-enroll TPM2 (see "The TPM2
+  PIN breaks after a BIOS or dbx update" below). nostrum's dbx is kept
+  out of fwupd (`hosts/nostrum/default.nix`); a failed dbx attempt from
+  2026-12-10 lingers in fwupd's history until
+  `fwupdmgr clear-results 362301da643102b9f38477387e2193e57abaa590`.
 
 ## 4. Workarounds for upstream behaviour (no removal condition)
 

@@ -94,7 +94,7 @@
   Intel Iris Xe (00:02.0) plus NVIDIA RTX A500 Laptop GPU (Ampere, 01:00.0),
   Intel AX211 Wi-Fi/BT (interface `wlp0s20f3`), HP 5MP RGB+IR camera
   (`30c9:0096`), Synaptics fingerprint reader (`06cb:00f0`), discrete Nuvoton
-  TPM 2.0. BIOS: HP V70 Ver. 01.31.01 (2026-07-08), with HP Sure Start.
+  TPM 2.0. BIOS: HP V70 Ver. 01.13.01 (2026-07-08), with HP Sure Start.
 - GPU: the Iris Xe drives the panel and the desktop; the A500 is
   render-offload only (`nvidia-offload <cmd>`), NVIDIA open kernel modules
   from `nvidiaPackages.stable`, fine-grained runtime D3 so it sits in D3cold
