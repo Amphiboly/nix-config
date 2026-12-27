@@ -86,9 +86,14 @@ Last reviewed: 2026-12-21.
   2026-12-27, current at 01.13.01). A BIOS update changes PCR 7: after
   it, unlock with the passphrase once and re-enroll TPM2 (see "The TPM2
   PIN breaks after a BIOS or dbx update" below). nostrum's dbx is kept
-  out of fwupd (`hosts/nostrum/default.nix`); a failed dbx attempt from
-  2026-12-10 lingers in fwupd's history until
-  `fwupdmgr clear-results 362301da643102b9f38477387e2193e57abaa590`.
+  out of fwupd (`hosts/nostrum/default.nix`). A failed dbx update stays
+  in fwupd's history, reported as "not updated correctly" at every
+  `fwupdmgr update`, and `fwupdmgr clear-results` can't remove it ("failed
+  to find"): it only looks up devices fwupd tracks, and the dbx is
+  hidden. Delete the row instead, with fwupd stopped: `DELETE FROM
+  history WHERE device_id='<id>'` in `/var/lib/fwupd/pending.db` (sqlite3
+  as root; the id is in `fwupdmgr get-history --json`). Done 2026-12-27
+  for the 2026-12-10 attempt.
 
 ## 4. Workarounds for upstream behaviour (no removal condition)
 
