@@ -49,6 +49,7 @@
     ../modules/nixos/firmware.nix
     ../modules/nixos/tpm2.nix
     ../modules/nixos/networking.nix
+    ../modules/nixos/tailscale-routes.nix
     ../modules/nixos/bluetooth.nix
     ../modules/nixos/backups.nix
     ../modules/nixos/ntfy-alerts.nix

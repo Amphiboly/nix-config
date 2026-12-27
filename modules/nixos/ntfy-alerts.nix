@@ -13,8 +13,9 @@
 # version: unit name and the last few log lines.
 #
 # Reach: ntfy.gb.reubrik.net resolves to the proxy's LAN address
-# (192.168.5.44). The laptops don't accept Tailscale subnet routes (RouteAll is
-# off), so away from home the POST fails and only the mail gets through.
+# (192.168.5.44). Away from home that goes over Tailscale's subnet route, which
+# the laptops accept only there (tailscale-routes.nix). If the route is down,
+# the POST fails and only the mail gets through.
 #
 # Auth: the publish token (from 1Password) is the sops secret
 # "ntfy-publish-token" (secrets.nix), holding just the token.
