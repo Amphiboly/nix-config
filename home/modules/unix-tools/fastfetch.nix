@@ -53,32 +53,32 @@
       format = "{name} {version}";
     };
 
-  # The running system's generation number, read at every run (it changes
-  # without a Home Manager rebuild). That's the system-N-link pointing at
-  # /run/current-system; the highest N if several do. When the profile's
-  # default (what the next boot loads) is a different generation, as after
-  # a `boot` or the nightly, the line says so. After a `test` activation
-  # no link matches, and the number shows as "none".
+  # The system generations, read at every run (they change without a Home
+  # Manager rebuild): the one booted, the one running, and the profile's
+  # default, which the next boot loads. A generation's number is that of
+  # the system-N-link pointing at its store path (the highest N if several
+  # do). When all three agree the line is just the number; otherwise it
+  # names each, e.g. after switches since the last reboot, or a `boot`
+  # deploy or the nightly. A system with no link left (after a `test`
+  # activation, or a booted generation since garbage-collected) shows as
+  # "none". One find and one awk, since this runs at every shell start.
   generationLine = {
     type = "command";
     key = "Generation";
     keyIcon = nf "\\udb80\\udeda"; # nf-md-history
     text = ''
       p=/nix/var/nix/profiles
-      cur=$(readlink -f /run/current-system)
-      num() { n=''${1##*system-}; echo "''${n%-link}"; }
-      next=$(num "$(readlink "$p/system")")
-      if [ "$(readlink -f "$p/system")" = "$cur" ]; then
-        echo "$next"
-      else
-        g=
-        for l in "$p"/system-*-link; do
-          [ "$(readlink -f "$l")" = "$cur" ] || continue
-          n=$(num "$l")
-          if [ -z "$g" ] || [ "$n" -gt "$g" ]; then g=$n; fi
-        done
-        echo "''${g:-none} (next boot: $next)"
-      fi
+      find "$p" -maxdepth 1 -name 'system-*-link' -printf '%f %l\n' |
+        awk -v b="$(readlink -f /run/booted-system)" \
+          -v r="$(readlink -f /run/current-system)" \
+          -v nx="$(readlink "$p/system")" '
+          function num(s) { sub(/^system-/, "", s); sub(/-link$/, "", s); return s + 0 }
+          { n = num($1); if ($2 == b && n > B) B = n; if ($2 == r && n > R) R = n }
+          END {
+            N = num(nx); if (!B) B = "none"; if (!R) R = "none"
+            if (B == R && R == N) print R
+            else printf "Booted: %s, Running: %s, Next boot: %s\n", B, R, N
+          }'
     '';
   };
 in {
