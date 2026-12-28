@@ -114,6 +114,15 @@ in {
           # the panel.
           "Ctrl+Shift+Space" = once "spawn 1password --quick-access";
 
+          # Screenshots (Umbriel's own, since 2026-12-28): its default binds,
+          # which this table would otherwise drop. Saved to
+          # ~/Pictures/Screenshots and copied to the clipboard ([screenshot]
+          # defaults). A region freezes the screen; Enter or Space takes it,
+          # Ctrl+C copies only, Escape cancels.
+          "Print" = once "screenshot-region";
+          "Shift+Print" = once "screenshot-all";
+          "Ctrl+Print" = once "screenshot-window";
+
           # https://docs.noctalia.dev/noctalia/compositor-settings/umbriel
           "XF86AudioRaiseVolume" = shell "volume-up";
           "XF86AudioLowerVolume" = shell "volume-down";
