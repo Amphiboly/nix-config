@@ -38,20 +38,20 @@
 }:
 rustPlatform.buildRustPackage {
   pname = "maud";
-  version = "0.4.0";
+  version = "0.5.0";
 
   src = fetchFromGitHub {
     owner = "ikarius";
     repo = "maud";
-    # The v0.4.0 release commit. By commit, not tag: the tag was re-created
-    # the morning after this was first pinned (2026-12-15), which changed
-    # the tag's tarball and failed the build once the old copy was
+    # The v0.5.0 release commit. By commit, not tag: v0.4.0's tag was
+    # re-created the morning after it was first pinned (2026-12-15), which
+    # changed the tag's tarball and failed the build once the old copy was
     # garbage-collected (2026-12-25).
-    rev = "af9f9d589b37a1544eb972fb95735ec11936b7da";
-    hash = "sha256-638ei7jehDR6tyNyO2aG6Y4m3B5T6sMbZKUKMosdmII=";
+    rev = "cbef5f12016c0bcb726008ec746b358060425824";
+    hash = "sha256-NCCDgfcJ6uE75q0NJTL94fwNgNx03MR1EsIKJXhbJF0=";
   };
 
-  cargoHash = "sha256-1lHofyYcCT1/F1mDAdDHln0e1a51fdnGF+L1KDeBKlM=";
+  cargoHash = "sha256-gwKY0GjNe5yiijadQE1cEpN7zGCEffN37TqooJMSPAA=";
 
   cargoBuildFlags = ["-p" "maud"];
 
