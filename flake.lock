@@ -24,11 +24,11 @@
     "community-umbriel-shaders": {
       "flake": false,
       "locked": {
-        "lastModified": 1798144401,
-        "narHash": "sha256-Wjxj7IbXrwdJBMudJkEHvASnsoAvaXze5q3HfoMyars=",
+        "lastModified": 1798402690,
+        "narHash": "sha256-t6B9RyE9SviaOD5ddyBP+gvmizSzbK81hoNfuqBttpA=",
         "owner": "noctalia-dev",
         "repo": "community-umbriel-shaders",
-        "rev": "3b373b2a04a1976ca434c41a808c27726f07e41b",
+        "rev": "580e47bff5edfb814cd1902e8d2463dd63dce31e",
         "type": "github"
       },
       "original": {
@@ -332,11 +332,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798465331,
-        "narHash": "sha256-u/e1y0gcTDg3y0AoH1hRWKffpeBlVuaEopt9iJUefRU=",
+        "lastModified": 1798469098,
+        "narHash": "sha256-0WRtKvVUPCytis921vS6IL/dg++WFFowkees0lFZFNY=",
         "owner": "nix-community",
         "repo": "NUR",
-        "rev": "24d0f45a470bed0c31d39c0876d9b8f91cbadc1d",
+        "rev": "f5b326d21d25e5ab126449bdfc6cae12a5a56abe",
         "type": "github"
       },
       "original": {
