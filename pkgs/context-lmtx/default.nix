@@ -77,7 +77,7 @@
     contextSrc = src;
     version = source.luametatexVersion;
   };
-  luatex = texlive.bin.luatex;
+  inherit (texlive.bin) luatex;
   fonts = callPackage ./context-fonts.nix {};
 
   texmf-modules = buildEnv {

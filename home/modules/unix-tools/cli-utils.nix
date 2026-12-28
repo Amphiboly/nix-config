@@ -1,5 +1,9 @@
 # home/modules/unix-tools/cli-utils.nix
-{pkgs, ...}: {
+{
+  inputs,
+  pkgs,
+  ...
+}: {
   home.packages = with pkgs; [
     # Shell tools
     bat
@@ -14,6 +18,7 @@
     # Nix utilities
     alejandra
     deadnix
+    inputs.nib.packages.${pkgs.stdenv.hostPlatform.system}.default # flake.nix
     nil
     nix-olde
     nvd

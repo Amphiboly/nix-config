@@ -44,8 +44,19 @@
       url = "github:nix-community/nix-index-database";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # zen-browser's own home-manager input only serves its tests; ours
+    # replaces it (its examples recommend the same follows).
     zen-browser = {
       url = "github:0xc000022070/zen-browser-flake";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
+    };
+    # nib, a Nix linter and language server (2026-12-28), beside statix and
+    # deadnix (home/modules/unix-tools/cli-utils.nix). Not in nixpkgs. It
+    # also sees flake.lock (duplicate inputs, which the other two can't).
+    # Its fenix input only builds the Zed extension, which we don't use.
+    nib = {
+      url = "github:manic-systems/nib";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # Luciole, Noctalia's own file manager, the GUI file manager since

@@ -6,7 +6,7 @@
 # set up imperatively and out of scope for this repo; notes in
 # ~/Projects/manage/homelab-log.md.
 {config, ...}: let
-  port = config.services.prometheus.exporters.node.port; # 9100
+  inherit (config.services.prometheus.exporters.node) port; # 9100
 
   # management: Prometheus scrapes `nostrum:9100` from here, over the home
   # LAN. It is not on the tailnet. Its address has changed before (.182
