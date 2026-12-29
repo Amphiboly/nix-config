@@ -247,7 +247,11 @@ echo "--------------------------------------------------"
 read -rp "Purge obsolete configurations? (y/N): " clean_old </dev/tty
 if [[ "$clean_old" =~ ^[Yy]$ ]]; then
     echo "Garbage collecting loose profiles and historical links..."
-    nh clean all --keep 5
+    # The weekly clean's arguments (programs.nh.clean.extraArgs in
+    # modules/nixos/nix-settings.nix); keep the two the same. A bare
+    # --keep 5 once deleted the booted generation after a run of switches
+    # (2026-12-28).
+    nh clean all --keep-since 4d --keep 3
 fi
 
 # =========================================================================

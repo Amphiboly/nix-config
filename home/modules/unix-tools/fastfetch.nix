@@ -59,9 +59,11 @@
   # the system-N-link pointing at its store path (the highest N if several
   # do). When all three agree the line is just the number; otherwise it
   # names each, e.g. after switches since the last reboot, or a `boot`
-  # deploy or the nightly. A system with no link left (after a `test`
-  # activation, or a booted generation since garbage-collected) shows as
-  # "none". One find and one awk, since this runs at every shell start.
+  # deploy or the nightly. A booted generation whose link a clean has
+  # since removed shows as "deleted" (the system itself stays, held by
+  # /run/booted-system); a running system with no link, as after a `test`
+  # activation, as "none". One find and one awk, since this runs at every
+  # shell start.
   generationLine = {
     type = "command";
     key = "Generation";
@@ -75,7 +77,7 @@
           function num(s) { sub(/^system-/, "", s); sub(/-link$/, "", s); return s + 0 }
           { n = num($1); if ($2 == b && n > B) B = n; if ($2 == r && n > R) R = n }
           END {
-            N = num(nx); if (!B) B = "none"; if (!R) R = "none"
+            N = num(nx); if (!B) B = "deleted"; if (!R) R = "none"
             if (B == R && R == N) print R
             else printf "Booted: %s, Running: %s, Next boot: %s\n", B, R, N
           }'
