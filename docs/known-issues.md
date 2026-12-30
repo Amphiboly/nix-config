@@ -117,11 +117,20 @@ Permanent, documented caveats; nothing to fix. Here so they're in one place.
   expose no `charge_control_*` files (nostrum checked under Fedora,
   2026-11-28), so both always charge to 100%.
   `modules/nixos/power-management.nix`
-- **The login keyring has a blank password**, set by hand in Seahorse on
-  datum (2026-10-14; nostrum's arrived with the copied home). A biometric
-  login (fingerprint on nostrum, face on datum) gives pam_gnome_keyring no
-  password, so if the keyring ever gets one again, those logins leave it
-  locked and Maestral stalls. `modules/nixos/users/default.nix`
+- **The login keyring has a blank password**, set by hand in Seahorse
+  (datum 2026-10-14; nostrum again on 2026-12-30). A biometric login
+  (fingerprint on nostrum, face on datum) has no password to give it, so
+  if the keyring ever gets one again, those logins leave it locked and
+  Maestral stalls. Since 2026-12-30 login and greetd pass the keyring no
+  password at all (`modules/nixos/desktop/shared-services.nix`). Before,
+  a mistyped password followed by a fingerprint could unlock, or create,
+  the keyring with the mistyped one: nostrum's had ended up with a
+  password nobody knew (the old file is
+  `~/.local/share/keyrings/login.keyring.locked-20261230`; Seahorse isn't
+  installed, `nix run nixpkgs#seahorse`). If no keyring exists, the first
+  app to store a secret prompts for one: leave it blank. Check it's blank:
+  `head -c 9 ~/.local/share/keyrings/login.keyring` prints `[keyring]`.
+  `modules/nixos/users/default.nix`
 - **The TPM2 PIN breaks after a BIOS or dbx update** (PCR 7 changes). Use the
   passphrase once, then re-enroll; the command is in the host's
   `hosts/<host>/disko-config.nix`.

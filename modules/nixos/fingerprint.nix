@@ -52,9 +52,9 @@
   # The login screen: greetd's stack was `substack login` alone (nixpkgs'
   # greetd module sets useDefaultRules = false, so fprintAuth adds nothing
   # there). The finger has to come after the password, so that a typed
-  # password is checked first: it logs in and unlocks the keyring
-  # (pam_gnome_keyring only gets a password that way). An empty field
-  # fails pam_unix and falls through to the touch. It can't simply follow
+  # password is checked first and logs in with no touch. An empty field
+  # fails pam_unix and falls through to the touch. (The keyring takes no
+  # password from any of this since 2026-12-30: shared-services.nix.) It can't simply follow
   # the substack: once the substack has failed, a later `sufficient` rule
   # can't rescue the login. So greetd's auth rules are login's own (copied
   # from its config, so they follow nixpkgs), with pam_fprintd after
@@ -62,7 +62,7 @@
   # session still include login. settings are copied and not args: nixpkgs
   # adds a rule's settings to its args, so copying both would double them.
   # (12-22 morning, pam_fprintd went first: a typed password then sat
-  # unread until a touch, and the keyring stayed locked.)
+  # unread until a touch.)
   security.pam.services.greetd.rules.auth = let
     login = config.security.pam.services.login.rules.auth;
     copy = _: r: {inherit (r) enable control modulePath order settings;};

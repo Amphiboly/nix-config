@@ -23,9 +23,9 @@
     # docs/known-issues-datum.md section 1 reads (datum's battery packs).
     upower.enable = true;
 
-    # Secret Service provider (gnome-keyring over KWallet, 2026-10-27), and
-    # the login keyring that /etc/pam.d/login and passwd unlock and
-    # re-encrypt (users/default.nix). Its SSH agent stays off
+    # Secret Service provider (gnome-keyring over KWallet, 2026-10-27).
+    # The login keyring has a blank password on purpose (users/default.nix),
+    # so biometric logins find it open. Its SSH agent stays off
     # (onepassword.nix).
     gnome.gnome-keyring.enable = true;
 
@@ -36,6 +36,20 @@
     # "Couldn't connect to accessibility bus" without it.
     gnome.at-spi2-core.enable = true;
   };
+
+  # The keyring gets no password at login (2026-12-30). nixpkgs puts
+  # pam_gnome_keyring in login's auth phase (greetd's auth is login's on
+  # both hosts: a substack on datum, a copy on nostrum), where it keeps
+  # whatever was typed, right or wrong, and at session start unlocks the
+  # login keyring with it, or creates one with it if none exists. With a
+  # fingerprint or face to fall back on, a mistyped password can then
+  # decide the keyring's password: on nostrum it ended with a keyring
+  # nobody could open (2026-12-30, docs/known-issues.md). Without the auth
+  # rule only the session rule (auto_start) remains: the daemon starts
+  # with no password, and the blank keyring needs none. If no keyring
+  # exists, the first app to store a secret prompts for a new one: leave
+  # it blank.
+  security.pam.services.login.rules.auth.gnome_keyring.enable = lib.mkForce false;
 
   # Where GTK apps keep their settings (colour scheme, fonts).
   programs.dconf.enable = true;
