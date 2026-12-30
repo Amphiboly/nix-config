@@ -76,7 +76,8 @@
 # done in seconds). Only on AC
 # power -- checked in the script rather than with ConditionACPower, because
 # a unit skipped by a Condition never runs, so it can't send the "skipped"
-# email. Not Persistent: a missed night is simply skipped, since a 09:00
+# email. The check has a 30-second limit, so a hung embedded controller
+# fails the night at once instead of after four hours. Not Persistent: a missed night is simply skipped, since a 09:00
 # catch-up build would compete with the day's work.
 {
   config,
@@ -163,7 +164,26 @@
       exit 0
     }
 
-    systemd-ac-power || skip "${host} is on battery"
+    # The AC check, with a time limit (2026-12-30). When the embedded
+    # controller stops answering (it did on 12-25 and 12-29), every read of
+    # battery or AC state blocks in the kernel for good, and a plain
+    # systemd-ac-power held the night until the 4-hour start timeout. So it
+    # runs in the background and gets 30 seconds. A process stuck like that
+    # can't be killed, so it's left behind and the night fails at once:
+    # status-email-alert@ mails this log and status-ntfy-alert@ pings the
+    # phone. Only a reboot clears it (logind and upowerd hang too).
+    systemd-ac-power & ac_pid=$!
+    for _ in $(seq 30); do
+      kill -0 "$ac_pid" 2>/dev/null || break
+      sleep 1
+    done
+    if kill -0 "$ac_pid" 2>/dev/null; then
+      echo "FAILED: the AC check got no answer in 30 s: the embedded controller is"
+      echo "not responding (battery and AC reads hang in the kernel). Nothing was"
+      echo "changed. Reboot ${host}, ideally a full power-off, to reset it."
+      exit 1
+    fi
+    wait "$ac_pid" || skip "${host} is on battery"
 
     branch=$(git_ symbolic-ref --short HEAD 2>/dev/null || echo "(detached)")
     [ "$branch" = main ] || skip "repo is on $branch, not main"
