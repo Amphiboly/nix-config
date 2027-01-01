@@ -62,14 +62,18 @@
     # asset; delete them there again, though these win either way.
     #
     # theme.pure_black_dark is per machine too, set in hosts/<name>/home.nix
-    # (OLED panels only). (Widget positions need no such treatment: Noctalia
-    # rescales them to each output's logical size by itself.)
+    # (OLED panels only), so it's dropped from the asset as it's read: a
+    # re-export that brings it back (2026-12-31) would otherwise clash with
+    # one host's value and fail that host's build, and with it the nightly.
+    # (Widget positions need no such treatment: Noctalia rescales them to
+    # each output's logical size by itself.)
     settings = let
       host = osConfig.networking.hostName;
       flakeDir = osConfig.local.repo;
+      asset = builtins.fromTOML (builtins.readFile ../../../assets/rik/noctalia.toml);
     in
       lib.recursiveUpdate
-      (builtins.fromTOML (builtins.readFile ../../../assets/rik/noctalia.toml))
+      (asset // {theme = removeAttrs (asset.theme or {}) ["pure_black_dark"];})
       ({
           shell.font_family = config.theme.font.gui;
         }
