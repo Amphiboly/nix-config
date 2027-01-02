@@ -28,6 +28,8 @@
   pkgs,
   ...
 }: {
+  local.shell.name = "noctalia"; # shell.nix
+
   programs.noctalia = {
     enable = true;
     systemd.enable = true;
@@ -76,6 +78,7 @@
       (asset // {theme = removeAttrs (asset.theme or {}) ["pure_black_dark"];})
       ({
           shell.font_family = config.theme.font.gui;
+          theme.templates.user = config.local.shell.templates;
         }
         # The nix widgets need the repo; on a host without one (local.repo
         # null) they keep their own defaults.

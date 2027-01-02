@@ -141,10 +141,10 @@ in {
 
               # Caches worth keeping across boots.
               (dir "/var/cache/rustic" "0700") # backup repo index (backups.nix)
-
-              # Login screen state (last user, its own cache).
-              (dirOwned "/var/lib/noctalia-greeter" "0750" "greeter")
             ]
+            # Login screen state (last user, its own cache).
+            ++ lib.optional config.services.displayManager.noctalia-greeter.enable
+            (dirOwned "/var/lib/noctalia-greeter" "0750" "greeter")
             # Per-feature state, e.g. fingerprint.nix's /var/lib/fprint
             # (local.nix).
             ++ map (d: dir d.directory d.mode) config.local.stateDirectories;

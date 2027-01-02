@@ -53,19 +53,20 @@
   module signatures. Never "Clear All Secure Boot Keys" casually; it wipes
   dbx too. If a host won't boot, turning Secure Boot off in the BIOS is
   the safe fallback.
-- Desktop: Umbriel + Noctalia, the only session, behind noctalia-greeter
-  (greetd; `modules/nixos/desktop/noctalia-greeter.nix`). Two PAM services
-  front the screens:
+- Desktop: one per host since 2027-01-01. `local.shell.name` (Home Manager,
+  `home/modules/desktop-integration/shell.nix`) tells shared modules which.
+  rik's Umbriel config (`umbriel.nix` there) serves both. datum's desktop is
+  Pollen; see its section below. nostrum's is Umbriel + Noctalia, the only
+  session, behind noctalia-greeter (greetd;
+  `modules/nixos/desktop/noctalia-greeter.nix`). Two PAM services front
+  nostrum's screens:
   - The login screen is `greetd`. greetd runs the PAM conversation for
-    noctalia-greeter, and its stack is `substack login` (on nostrum,
-    auth is spelled out instead; below).
+    noctalia-greeter, and its stack is `substack login` with auth spelled
+    out instead (below).
   - Noctalia's lock screen is `login`, hardcoded in noctalia. Console
     logins use it too.
 
-  On datum, Gaze's rule sits in `login` and every other stack except
-  greetd's own, which gets it through the substack so it asks only once.
-  On the greeter and lock screen: Enter on an empty field, then look.
-  On nostrum, `login` has no pam_fprintd: Noctalia's lock screen drives
+  `login` has no pam_fprintd: Noctalia's lock screen drives
   the reader itself over D-Bus (touch, no Enter), and the two can't share
   the sensor. greetd's auth is login's rules with pam_fprintd after
   pam_unix: a typed password logs in and unlocks the keyring; Enter on an
@@ -113,6 +114,19 @@
 - GPU: the MX150 is unused: nouveau blacklisted, the card and its root
   port (00:1c.0) runtime-suspended to D3cold through TLP
   (`modules/nixos/dgpu-mx150.nix`; history in docs/known-issues-datum.md).
+- Desktop: Pollen (github:noctalia-dev/pollen, unreleased, tracks main):
+  Umbriel, the shell, Settings, Luciole and the login and lock screen from
+  one repo. System half in `modules/nixos/desktop/pollen.nix`, per-user half
+  in `home/modules/desktop-integration/pollen.nix`. No binary cache; it
+  compiles on nostrum. No greetd: `pollen-login` is the display manager.
+  What Settings changes lands in `~/.local/state/pollen/` and wins over the
+  repo's files. PAM:
+  - `pollen-login` (login screen) is `substack login`, where Gaze sits ahead
+    of the password.
+  - `pollen-unlock` (lock screen) has Gaze after the password: type it, or
+    Enter on an empty field, then look. Don't point the lock screen at
+    `login`: it starts PAM by itself, so the face would reopen it at once.
+  - `pollen-login-greeter` opens the login screen's own session.
 - Authentication: GunduLabs Gaze (`gazed` daemon + `pam_gaze.so`), see
   `modules/nixos/facial-auth.nix`. Camera: the built-in HP Wide Vision FHD
   (SunplusIT, `0408:5251`), one USB device with colour MJPEG up to 1080p

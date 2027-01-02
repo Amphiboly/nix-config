@@ -30,7 +30,7 @@
 #
 # [palettes.fallback] holds the original Pastel Powerline colours. It is
 # the palette until Noctalia has rendered one (a fresh profile, or a session
-# without Noctalia), and what ~/.config/starship.toml uses in shells started
+# or host without Noctalia, such as datum), and what ~/.config/starship.toml uses in shells started
 # before STARSHIP_CONFIG was set.
 {
   config,
@@ -121,14 +121,16 @@ in {
   # copy is overwritten on every activation (dropping the palette block),
   # and the hook puts the current palette straight back. A failed hook
   # warns rather than aborting activation; the fallback palette still works.
-  home.activation.starshipLiveConfig = lib.hm.dag.entryAfter ["linkGeneration"] ''
-    live=${lib.escapeShellArg liveConfig}
-    run mkdir -p "$(dirname "$live")"
-    run install -m 0644 ${config.home.file.${config.programs.starship.configPath}.source} "$live"
-    if [[ -f ${lib.escapeShellArg noctaliaPalette} ]]; then
-      run env PATH=${lib.makeBinPath [pkgs.coreutils pkgs.gawk pkgs.gnused pkgs.gnugrep pkgs.diffutils]} \
-        STARSHIP_CONFIG="$live" ${pkgs.bash}/bin/bash ${noctaliaHook} \
-        || warnEcho "Noctalia's starship hook failed; prompt keeps the fallback palette"
-    fi
-  '';
+  home.activation.starshipLiveConfig = lib.hm.dag.entryAfter ["linkGeneration"] (''
+      live=${lib.escapeShellArg liveConfig}
+      run mkdir -p "$(dirname "$live")"
+      run install -m 0644 ${config.home.file.${config.programs.starship.configPath}.source} "$live"
+    ''
+    + lib.optionalString (config.local.shell.name == "noctalia") ''
+      if [[ -f ${lib.escapeShellArg noctaliaPalette} ]]; then
+        run env PATH=${lib.makeBinPath [pkgs.coreutils pkgs.gawk pkgs.gnused pkgs.gnugrep pkgs.diffutils]} \
+          STARSHIP_CONFIG="$live" ${pkgs.bash}/bin/bash ${noctaliaHook} \
+          || warnEcho "Noctalia's starship hook failed; prompt keeps the fallback palette"
+      fi
+    '');
 }

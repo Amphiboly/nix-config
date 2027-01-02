@@ -26,6 +26,9 @@ _: {
     # Login by face (Gaze, the built-in IR camera).
     ../../modules/nixos/facial-auth.nix
 
+    # Desktop: Pollen, compositor to login screen (per-user: home.nix).
+    ../../modules/nixos/desktop/pollen.nix
+
     # Offloads builds to nostrum (build-host.nix there).
     ../../modules/nixos/remote-builder.nix
 
@@ -43,7 +46,7 @@ _: {
   boot.lanzaboote.settings.console-mode = "3";
 
   # No working copy of the repo here: datum is deployed from nostrum. nh,
-  # nixd, mksecrets and Noctalia's nix widgets leave themselves out.
+  # nixd and mksecrets leave themselves out.
   local.repo = null;
 
   # rik's datum-only Home Manager settings: displays, Syncthing peers.

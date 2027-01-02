@@ -24,6 +24,16 @@ _: {
     # Login by fingerprint (Synaptics 06cb:00f0); no face auth here.
     ../../modules/nixos/fingerprint.nix
 
+    # Desktop: Umbriel (compositor) + Noctalia (shell, per-user: home.nix)
+    # is the only session, behind noctalia-greeter. COSMIC and
+    # cosmic-greeter were the desktop and login screen until 2026-11-03
+    # (tag last-cosmic).
+    ../../modules/nixos/desktop/noctalia-greeter.nix
+    ../../modules/nixos/desktop/umbriel.nix
+    # File manager: Luciole (Noctalia's) since 2026-11-16. Strata was on
+    # trial 2026-11-14..16 (git history); thunar.nix before that.
+    ../../modules/nixos/desktop/luciole.nix
+
     # datum's remote builder (the nixremote user).
     ../../modules/nixos/build-host.nix
 

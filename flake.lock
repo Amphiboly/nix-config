@@ -380,6 +380,26 @@
         "type": "github"
       }
     },
+    "pollen": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798849104,
+        "narHash": "sha256-L4N2AyqTahsUdG38pqJdSmnNZdsdymK+1aERR95yUGA=",
+        "owner": "noctalia-dev",
+        "repo": "pollen",
+        "rev": "5170d9106d160d2fac4ae7caa4628ad8bb8d58fd",
+        "type": "github"
+      },
+      "original": {
+        "owner": "noctalia-dev",
+        "repo": "pollen",
+        "type": "github"
+      }
+    },
     "pre-commit": {
       "inputs": {
         "flake-compat": "flake-compat",
@@ -433,6 +453,7 @@
         "nixpkgs-mcp": "nixpkgs-mcp",
         "noctalia": "noctalia",
         "nur": "nur",
+        "pollen": "pollen",
         "preservation": "preservation",
         "sops-nix": "sops-nix",
         "umbriel": "umbriel",

@@ -5,6 +5,8 @@
 # hosts/nostrum/default.nix, on top of ../../home.nix (via ../common.nix).
 _: {
   imports = [
+    # The desktop shell (datum has Pollen instead).
+    ../../home/modules/desktop-integration/noctalia.nix
     # RDP profile and launcher for the Windows 11 guest on this machine.
     ../../home/modules/desktop-integration/rdp-nostrum11.nix
     # Claude Code skill for the ConTeXt reference corpus kept in

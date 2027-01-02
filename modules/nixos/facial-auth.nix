@@ -195,31 +195,21 @@ in {
     config.environment.etc."gaze/config.toml".source
   ];
 
-  # The login screen and the lock screen use these PAM services, none in
-  # upstream's defaults:
+  # The login and lock screens are Pollen's since 2027-01-01
+  # (desktop/pollen.nix, which defines both services):
   #
-  #   - "greetd": the login screen. The greeter (noctalia-greeter since
-  #     2026-11-03, cosmic-greeter before) is only a greetd client; greetd
-  #     itself runs the PAM conversation, and its stack is just `substack
-  #     login`. noctalia-greeter needs allow_empty_password for Enter on an
-  #     empty field to start PAM (desktop/noctalia-greeter.nix). Until
-  #     2026-10-14 this file assumed cosmic-greeter's own service covered
-  #     login, so login never had face auth.
-  #   - "login": Noctalia's lock screen (Umbriel sessions), hardcoded in
-  #     noctalia's lock_screen.cpp. Also console logins.
+  #   - "pollen-login", the login screen, is `substack login`. So gaze goes
+  #     into "login" and not into "pollen-login", and the face is tried
+  #     once. With it in both, a miss costs two timeouts (~5 s each) before
+  #     the password prompt (seen with greetd, 2026-10).
+  #   - "pollen-unlock", the lock screen, copies login's rules with gaze
+  #     moved after the password: Enter on an empty field, then look. The
+  #     lock screen starts PAM by itself, so with gaze first it would
+  #     reopen at once. An empty password can't unlock by itself, because
+  #     rik has a password.
   #
-  # So gaze goes into "login" and not into "greetd": greetd reaches it
-  # through the substack, so the greeter tries the face once. With it in
-  # both, a miss cost two timeouts (~5 s each) before the password prompt.
-  # Until 2026-10-17 it was in greetd only, so Noctalia's lock screen never
-  # asked Gaze.
-  #
-  # Noctalia only starts PAM once Enter is pressed, and ignores an empty
-  # field unless lockscreen.allow_empty_password is set, so that is on in
-  # assets/rik/noctalia.toml: Enter on an empty field, then look. An empty
-  # password can't unlock by itself, because rik has a password; a face
-  # miss just fails. A typed password goes through gaze first too, so
-  # unlocking away from the camera waits for gaze to give up.
+  # On the login screen a typed password goes through gaze first, so
+  # logging in away from the camera waits for gaze to give up.
   #
   # Console logins (tty) get face auth as a side effect. SSH is excluded:
   # sshd has its own stack, and abort_if_ssh is set above anyway.

@@ -25,6 +25,7 @@
 # the panel is cycled. `umbriel` itself comes from the system profile
 # (modules/nixos/desktop/umbriel.nix), hence package = null below.
 {
+  config,
   lib,
   pkgs,
   inputs,
@@ -35,10 +36,41 @@
     inherit action;
     repeat = false;
   };
-  # Media, volume and brightness keys: through the Noctalia shell so its
-  # OSDs show, and safe while the session is locked.
+  # What the binds ask of the desktop shell (shell.nix), in its own words.
+  commands =
+    {
+      noctalia = {
+        msg = "noctalia msg";
+        mute = "volume-mute";
+        play = "media toggle";
+        next = "media next";
+        previous = "media previous";
+        # Noctalia's window switcher. `hold` makes a quick tap flip to the
+        # previous window; holding Alt keeps the overlay open, with Tab and
+        # Shift+Tab cycling. Style (carousel/compact) is
+        # [shell.window_switcher] in assets/rik/noctalia.toml.
+        switcher."Alt+Tab" = once "spawn noctalia msg window-switcher hold";
+      };
+      pollen = {
+        msg = "pollen-msg";
+        mute = "volume-mute-toggle";
+        play = "media-toggle";
+        next = "media-next";
+        previous = "media-previous";
+        # Umbriel's own switcher, its default binds.
+        switcher = {
+          "Alt+Tab" = "window-switcher-hold";
+          "Alt+Shift+Tab" = "window-switcher-hold reverse";
+        };
+      };
+    }
+    .${
+      config.local.shell.name
+    };
+  # Media, volume and brightness keys: through the shell so its OSDs show,
+  # and safe while the session is locked.
   shell = cmd: {
-    action = "spawn noctalia msg ${cmd}";
+    action = "spawn ${commands.msg} ${cmd}";
     allow_when_locked = true;
   };
   # Workspace binds by position on the current output. Since Umbriel 1.0 a
@@ -61,7 +93,16 @@ in {
       # (borders, insert hint, overview, tab bar) from the shell palette.
       # Its hook would add this include itself, but config.toml is a
       # read-only store link. Relative to ~/.config/umbriel.
-      include.optional.files = ["noctalia.toml"];
+      # Pollen's is pollen-theme.toml.
+      include.optional.files = [
+        {
+          noctalia = "noctalia.toml";
+          pollen = "pollen-theme.toml";
+        }
+        .${
+          config.local.shell.name
+        }
+      ];
 
       # Outputs: the Umbriel Displays plugin owns them, in outputs.toml
       # (umbriel-outputs.nix); hosts/<name>/home.nix only seeds that file.
@@ -93,7 +134,7 @@ in {
         {
           # Applications and session
           "Mod+Return" = once "spawn kitty";
-          "Mod" = "spawn noctalia msg panel-toggle launcher";
+          "Mod" = "spawn ${commands.msg} panel-toggle launcher";
           # allow_when_inhibited keeps Mod+Q and Mod+1 working while
           # shortcuts are passed through to the focused window. sdl-freerdp
           # runs as a native Wayland client (SDL_VIDEO_DRIVER, set in its
@@ -104,7 +145,7 @@ in {
           "Mod+Q" = once "window-close" // {allow_when_inhibited = true;};
           "Mod+Escape" = "session-quit";
           # Lock through logind, so anything listening for the session's
-          # Lock signal hears it; Noctalia's lock screen answers it. Mod+L
+          # Lock signal hears it; the shell answers it. Mod+L
           # is focus-right (vim keys).
           "Mod+Ctrl+L" = once "spawn loginctl lock-session";
           "Mod+Shift+Escape" = once "shortcuts-inhibit-toggle" // {allow_when_inhibited = true;};
@@ -126,10 +167,10 @@ in {
           # https://docs.noctalia.dev/noctalia/compositor-settings/umbriel
           "XF86AudioRaiseVolume" = shell "volume-up";
           "XF86AudioLowerVolume" = shell "volume-down";
-          "XF86AudioMute" = shell "volume-mute" // {repeat = false;};
-          "XF86AudioPlay" = shell "media toggle" // {repeat = false;};
-          "XF86AudioNext" = shell "media next";
-          "XF86AudioPrev" = shell "media previous";
+          "XF86AudioMute" = shell commands.mute // {repeat = false;};
+          "XF86AudioPlay" = shell commands.play // {repeat = false;};
+          "XF86AudioNext" = shell commands.next;
+          "XF86AudioPrev" = shell commands.previous;
           "XF86MonBrightnessUp" = shell "brightness-up";
           "XF86MonBrightnessDown" = shell "brightness-down";
 
@@ -191,11 +232,6 @@ in {
           "Mod+Ctrl+WheelUp" = "zoom-in";
           "Mod+Ctrl+WheelDown" = "zoom-out";
           "Mod+O" = once "overview-toggle";
-          # Noctalia's window switcher. `hold` makes a quick tap flip to the
-          # previous window; holding Alt keeps the overlay open, with Tab and
-          # Shift+Tab cycling. Style (carousel/compact) is
-          # [shell.window_switcher] in assets/rik/noctalia.toml.
-          "Alt+Tab" = once "spawn noctalia msg window-switcher hold";
 
           # Workspaces. Move the whole workspace, keeping its name, layout,
           # and windows.
@@ -237,7 +273,8 @@ in {
           "Mod+Tab" = "scratchpad-focus-next misc";
         }
         # The explicit binds above win (Mod+1's allow_when_inhibited).
-        // lib.removeAttrs workspaceBinds ["Mod+1"];
+        // lib.removeAttrs workspaceBinds ["Mod+1"]
+        // commands.switcher;
 
       layout = {
         # 1.0 and 2.0 for wide scrolling columns (Umbriel #569, from rik's
@@ -420,7 +457,7 @@ in {
       # https://docs.noctalia.dev/umbriel/layer-rules/
       layer_rule = [
         {
-          match.namespace = "^noctalia-(bar-[^\"]+|notification|dock|panel|attached-panel|osd|desktop-widget-[^\"]*)$";
+          match.namespace = "^${config.local.shell.name}-(bar-[^\"]+|notification|dock|panel|attached-panel|osd|desktop-widget-[^\"]*)$";
           blur = true;
           blur_ignore_alpha = 0.4;
           blur_popups = true;
@@ -430,7 +467,7 @@ in {
         # they blur the live content behind them. The bar and desktop
         # widgets sit on the wallpaper and keep the cached wallpaper blur.
         {
-          match.namespace = "^noctalia-(notification|dock|panel|attached-panel|osd)$";
+          match.namespace = "^${config.local.shell.name}-(notification|dock|panel|attached-panel|osd)$";
           blur_optimized = true;
         }
       ];

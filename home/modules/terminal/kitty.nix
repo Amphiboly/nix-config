@@ -17,6 +17,9 @@
 # ctrl+shift+f5 (reload config) in existing ones. No autoThemeFiles: kitty
 # would switch to them on the OS light/dark change, over Noctalia's colours.
 #
+# With Pollen (datum) it works the same way, with pollen in the file names;
+# the colour template is ours there (desktop-integration/pollen.nix).
+#
 # To try a setting before editing the asset (kitty.conf is a read-only store
 # link): `kitty -o key=value`, or `kitty -c ~/.config/kitty/kitty.conf -c
 # /path/to/trial.conf` for a batch of them.
@@ -45,12 +48,13 @@
   pkgs,
   ...
 }: let
+  shell = config.local.shell.name;
   opacity = {
     light = "0.85";
     dark = "0.4";
   };
   opacityFile = mode: pkgs.writeText "kitty-opacity-${mode}.conf" "background_opacity ${opacity.${mode}}\n";
-  opacityOutput = "${config.xdg.configHome}/kitty/themes/noctalia-opacity.conf";
+  opacityOutput = "${config.xdg.configHome}/kitty/themes/${shell}-opacity.conf";
   # Every kitty listens on @kitty-<pid> (abstract socket). kitty +kitten
   # processes have none, so sockets, not process names, find the targets.
   pushOpacity = pkgs.writeShellScript "kitty-push-opacity" ''
@@ -65,7 +69,7 @@
 in {
   home.sessionVariables.TERMINAL = "kitty";
 
-  programs.noctalia.settings.theme.templates.user.kitty_opacity = {
+  local.shell.templates.kitty_opacity = {
     input_path = "${opacityFile "light"}";
     input_path_modes = {
       light = "${opacityFile "light"}";
@@ -89,9 +93,9 @@ in {
       "wayland_enable_ime" = "no";
     };
     extraConfig = ''
-      include themes/noctalia.conf
+      include themes/${shell}.conf
       include ${../../../assets/rik/kitty.conf}
-      include themes/noctalia-opacity.conf
+      include themes/${shell}-opacity.conf
     '';
   };
 

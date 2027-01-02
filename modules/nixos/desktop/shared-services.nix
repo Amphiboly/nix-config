@@ -1,6 +1,6 @@
 # modules/nixos/desktop/shared-services.nix
 #
-# The system services the Umbriel/Noctalia session needs, which a full
+# The system services either desktop here (Umbriel/Noctalia, Pollen) needs, which a full
 # desktop module would otherwise provide. Every one of these used to arrive
 # only as a mkDefault from nixpkgs' COSMIC module (traced with
 # definitionsWithLocations); they were declared here (2026-10-29, and
@@ -56,10 +56,11 @@
 
   # Qt apps (KDE Connect and the like) take their style and palette from
   # qt5ct/qt6ct. Which palette is per-user: rik's points at Noctalia's
-  # (noctalia.nix).
+  # (noctalia.nix). A default, because Pollen sets the platform theme
+  # itself (pollen.nix).
   qt = {
     enable = true;
-    platformTheme = "qt5ct";
+    platformTheme = lib.mkDefault "qt5ct";
   };
 
   xdg.portal = {

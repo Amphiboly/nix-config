@@ -80,16 +80,10 @@
     ../modules/nixos/users/root.nix
     ../modules/nixos/users/rik.nix
 
-    # Desktop: Umbriel (compositor) + Noctalia (shell, per-user in Home
-    # Manager) is the only session, behind noctalia-greeter. COSMIC and
-    # cosmic-greeter were the desktop and login screen until 2026-11-03
-    # (tag last-cosmic).
-    ../modules/nixos/desktop/noctalia-greeter.nix
-    ../modules/nixos/desktop/umbriel.nix
+    # Desktop: only what any desktop here needs. The desktop itself is per
+    # host since 2027-01-01: Umbriel + Noctalia on nostrum, Pollen on datum
+    # (hosts/<name>/default.nix and home.nix).
     ../modules/nixos/desktop/shared-services.nix
-    # File manager: Luciole (Noctalia's) since 2026-11-16. Strata was on
-    # trial 2026-11-14..16 (git history); thunar.nix before that.
-    ../modules/nixos/desktop/luciole.nix
 
     # Home Manager: system-managed activation, rik only (the standalone
     # homeConfigurations went with the guest account, 2026-12-21).

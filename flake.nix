@@ -131,6 +131,23 @@
     # libinput with
     #   nix eval --raw --impure --expr '(builtins.getFlake "github:noctalia-dev/umbriel").inputs.nixpkgs.legacyPackages.x86_64-linux.libinput.version'
     umbriel.url = "github:noctalia-dev/umbriel";
+    # Pollen, the Noctalia team's full desktop (compositor, shell, file
+    # manager, settings, login and lock screen in one repo), on datum only
+    # since 2027-01-01 (modules/nixos/desktop/pollen.nix). Umbriel, Luciole
+    # and the portal are developed there now; their own repos get no more
+    # changes and will be archived, so the umbriel and luciole inputs
+    # (nostrum) are at their end. Noctalia stays maintained: "mostly fixes
+    # and minor improvements". Upstream's announcement, 2027-01-01:
+    # github.com/noctalia-dev/pollen/discussions/16
+    # No release yet: this tracks main. No binary cache has it either
+    # (checked 2027-01-01: noctalia, umbriel), so it follows our nixpkgs,
+    # as upstream's docs/install-nixos.md asks, and compiles on nostrum
+    # whenever it or nixpkgs moves. That also keeps its glibc ours, so the
+    # Mesa mismatch described for noctalia above can't happen.
+    pollen = {
+      url = "github:noctalia-dev/pollen";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # Community GLSL effects for Umbriel (home/modules/desktop-integration/
     # umbriel-effects.nix). Not a flake: just files, used from the store.
     community-umbriel-shaders = {

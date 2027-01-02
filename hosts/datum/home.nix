@@ -4,9 +4,12 @@
 # Syncthing peers. Imported for rik by hosts/datum/default.nix, on top of
 # ../../home.nix (via ../common.nix).
 _: {
+  # The desktop, Pollen's per-user half (nostrum has Noctalia instead).
+  imports = [../../home/modules/desktop-integration/pollen.nix];
+
   # Outputs: the seed for ~/.config/umbriel/outputs.toml, written only
-  # when that file is missing; the Umbriel Displays plugin owns it after
-  # that (umbriel-outputs.nix).
+  # when that file is missing. Pollen's Settings keeps its own display
+  # changes elsewhere, and they win over this file (umbriel-outputs.nix).
   local.umbriel.outputs = {
     # 3840x2160 panel, 34 cm wide.
     eDP-1 = {
@@ -20,9 +23,6 @@ _: {
     # 0,0 on top of eDP-1.
     "LG Electronics LG ULTRAWIDE 0x00022572".position = [2194 0];
   };
-
-  # The panel is an LCD, where pure black gains nothing.
-  programs.noctalia.settings.theme.pure_black_dark = false;
 
   # Syncthing (syncthing.nix): ~/Projects and ~/Documents with nostrum.
   local.syncthing.peers = ["nostrum"];

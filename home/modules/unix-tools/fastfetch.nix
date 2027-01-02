@@ -12,15 +12,34 @@
 #   Umbriel fastfetch's own font module finds nothing (it reads GTK/Qt/DE
 #   font settings, and there are none), and terminalfont only works from
 #   inside the terminal it describes.
-# - Noctalia's version from the package Home Manager runs. Noctalia isn't
-#   a desktop environment fastfetch recognises ("No DE found").
+# - the shell's version (Noctalia or Pollen) from its package. Noctalia
+#   isn't a desktop environment fastfetch recognises ("No DE found").
 # What fastfetch can detect itself (WM, login manager, terminal and editor
 # versions) it still does, with `format` adding the rest. A font picked at
 # runtime in Noctalia's own Settings is not shown; this shows theme.font.gui.
 #
 # Key icons are Nerd Font glyphs, written as JSON escapes (decoded by
 # `nf`) so the codepoints stay readable here. The kitty font is a Nerd Font.
-{config, ...}: let
+{
+  config,
+  inputs,
+  pkgs,
+  ...
+}: let
+  desktop =
+    {
+      noctalia = {
+        name = "Noctalia ${config.programs.noctalia.package.version}";
+        greeter = "Noctalia Greeter";
+      };
+      pollen = {
+        name = "Pollen ${inputs.pollen.packages.${pkgs.stdenv.hostPlatform.system}.pollen-desktop.version}";
+        greeter = "Pollen Greeter";
+      };
+    }
+    .${
+      config.local.shell.name
+    };
   inherit (config.theme) font;
   nf = escape: builtins.fromJSON ''"${escape}"'';
 
@@ -110,12 +129,12 @@ in {
           type = "custom";
           key = "DE";
           keyIcon = nf "\\udb81\\udd94"; # nf-md-weather_night
-          format = "Noctalia ${config.programs.noctalia.package.version}";
+          format = desktop.name;
         }
         {
           type = "lm";
           key = "LM";
-          format = "Noctalia Greeter ({service})";
+          format = "${desktop.greeter} ({service})";
         }
         {
           type = "wm";

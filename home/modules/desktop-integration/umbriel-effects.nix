@@ -18,12 +18,13 @@
 #   umbriel config set animation.windows_out.effect "'reveal'"
 # To change the default, edit openClose below and switch.
 {
+  config,
   lib,
-  pkgs,
+  osConfig,
   inputs,
   ...
 }: let
-  bundled = "${inputs.umbriel.packages.${pkgs.stdenv.hostPlatform.system}.default}/share/umbriel/effects";
+  bundled = "${osConfig.programs.umbriel.package}/share/umbriel/effects";
   community = inputs.community-umbriel-shaders;
 
   # "reveal" (bundled), "wobbly-lifecycle" or "sky-manipulation"
@@ -98,7 +99,7 @@ in {
     # native blur.
     layer_rule = lib.mkAfter [
       {
-        match.namespace = "^noctalia-(notification|dock|panel|attached-panel|osd)$";
+        match.namespace = "^${config.local.shell.name}-(notification|dock|panel|attached-panel|osd)$";
         backdrop_effect = "liquid-glass";
       }
     ];

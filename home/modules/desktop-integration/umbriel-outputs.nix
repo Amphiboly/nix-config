@@ -26,6 +26,10 @@
 # its connector moves between DP-1 and DP-2. Its watchdog service turns a
 # display back on if none is enabled, and repacks overlapping ones; both
 # repairs are written to the file too.
+#
+# On datum (Pollen, since 2027-01-01) the plugin is gone. outputs.toml
+# stays as the base layout, and display changes made in Pollen's Settings
+# go to ~/.local/state/pollen/umbriel.toml, which wins over it.
 {
   config,
   lib,
