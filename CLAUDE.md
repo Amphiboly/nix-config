@@ -121,11 +121,12 @@
   compiles on nostrum. No greetd: `pollen-login` is the display manager.
   What Settings changes lands in `~/.local/state/pollen/` and wins over the
   repo's files. PAM:
-  - `pollen-login` (login screen) is `substack login`, where Gaze sits ahead
-    of the password.
-  - `pollen-unlock` (lock screen) has Gaze after the password: type it, or
-    Enter on an empty field, then look. Don't point the lock screen at
-    `login`: it starts PAM by itself, so the face would reopen it at once.
+  - `pollen-login` (login screen) and `pollen-unlock` (lock screen) are
+    login's rules with Gaze moved after the password: type it, or Enter on an
+    empty field, then look. Don't point either at `login`, where Gaze is
+    first: both start PAM by themselves, so the face would undo a lock or a
+    logout at once. Gaze's rule needs `local` there, or it skips
+    `pollen-login` without a word.
   - `pollen-login-greeter` opens the login screen's own session.
 - Authentication: GunduLabs Gaze (`gazed` daemon + `pam_gaze.so`), see
   `modules/nixos/facial-auth.nix`. Camera: the built-in HP Wide Vision FHD

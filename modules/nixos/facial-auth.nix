@@ -196,20 +196,11 @@ in {
   ];
 
   # The login and lock screens are Pollen's since 2027-01-01
-  # (desktop/pollen.nix, which defines both services):
-  #
-  #   - "pollen-login", the login screen, is `substack login`. So gaze goes
-  #     into "login" and not into "pollen-login", and the face is tried
-  #     once. With it in both, a miss costs two timeouts (~5 s each) before
-  #     the password prompt (seen with greetd, 2026-10).
-  #   - "pollen-unlock", the lock screen, copies login's rules with gaze
-  #     moved after the password: Enter on an empty field, then look. The
-  #     lock screen starts PAM by itself, so with gaze first it would
-  #     reopen at once. An empty password can't unlock by itself, because
-  #     rik has a password.
-  #
-  # On the login screen a typed password goes through gaze first, so
-  # logging in away from the camera waits for gaze to give up.
+  # (desktop/pollen.nix, which defines both services, "pollen-login" and
+  # "pollen-unlock"). Both copy login's rules with gaze moved after the
+  # password: Enter on an empty field, then look. So gaze has to be enabled
+  # on "login" for them to have it. An empty password can't get in by itself,
+  # because rik has a password.
   #
   # Console logins (tty) get face auth as a side effect. SSH is excluded:
   # sshd has its own stack, and abort_if_ssh is set above anyway.

@@ -65,6 +65,34 @@
         modulePath = pamModule module;
       }
     ];
+
+  # Auth for both of Pollen's own screens: login's rules, with Gaze moved
+  # from before the password to after it. Pollen starts PAM as soon as either
+  # screen appears, so with Gaze first a lock would open again at once in
+  # front of whoever locked it, and a logout would log straight back in.
+  # This way a typed password works with no camera; for the face, press Enter
+  # on the empty field, then look (nostrum's login screen does the same with
+  # the fingerprint, fingerprint.nix). The rules are copied from login's, so
+  # they follow nixpkgs; settings and not args, which nixpkgs derives from
+  # them.
+  #
+  # `local`: run by root, pam_gaze only serves services it knows to be local,
+  # and silently skips the rest. pollen-login isn't on its list, so without
+  # this the login screen never looked (2027-01-01). The lock screen runs as
+  # rik and doesn't need it.
+  passwordThenFace = let
+    login = lib.filterAttrs (_: r: r.enable) config.security.pam.services.login.rules.auth;
+    copy = r: {inherit (r) enable control modulePath order settings;};
+  in
+    lib.mapAttrs (_: copy) login
+    // lib.optionalAttrs (login ? gaze) {
+      gaze =
+        copy login.gaze
+        // {
+          order = login.unix.order + 10;
+          settings = login.gaze.settings // {local = true;};
+        };
+    };
 in {
   programs.umbriel = {
     enable = true;
@@ -152,12 +180,11 @@ in {
   local.stateDirectories = [{directory = "/var/lib/pollen-login-appearance";}];
 
   security.pam.services = {
-    # Signing in: login's rules, like greetd's. Gaze is in `login`
-    # (facial-auth.nix), ahead of the password.
+    # Signing in.
     pollen-login = {
       useDefaultRules = false;
       rules = {
-        auth = fromLogin "substack";
+        auth = passwordThenFace;
         account = fromLogin "include";
         password = fromLogin "substack";
         session = fromLogin "include";
@@ -196,25 +223,11 @@ in {
       };
     };
 
-    # The lock screen. Not `login`, upstream's default: pollen-greeter
-    # starts PAM as soon as it appears, and with Gaze first a lock would
-    # open again at once in front of whoever locked it. So face auth comes
-    # after the password here, as nostrum's login screen does with the
-    # fingerprint (fingerprint.nix): a typed password unlocks with no
-    # camera; Enter on an empty field, then look. The rules are copied from
-    # login's, so they follow nixpkgs; settings and not args, which nixpkgs
-    # derives from them.
+    # The lock screen. Not `login`, upstream's default, which has Gaze first.
     pollen-unlock = {
       useDefaultRules = false;
       rules = {
-        auth = let
-          login = lib.filterAttrs (_: r: r.enable) config.security.pam.services.login.rules.auth;
-          copy = r: {inherit (r) enable control modulePath order settings;};
-        in
-          lib.mapAttrs (_: copy) login
-          // lib.optionalAttrs (login ? gaze) {
-            gaze = copy login.gaze // {order = login.unix.order + 10;};
-          };
+        auth = passwordThenFace;
         account = fromLogin "include";
         password = fromLogin "substack";
         session = fromLogin "include";
