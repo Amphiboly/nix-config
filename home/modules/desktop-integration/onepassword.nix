@@ -16,25 +16,46 @@
 # binary and picks up the polkit-wrapped build from the session PATH rather
 # than pinning an unwrapped store path.
 _: {
-  xdg.configFile."autostart/1password.desktop".text = ''
-    [Desktop Entry]
-    Type=Application
-    Name=1Password
-    Comment=Start 1Password minimised so its SSH agent socket is available
-    Exec=1password --silent
-    Terminal=false
-    X-GNOME-Autostart-enabled=true
-  '';
+  xdg.configFile = {
+    "autostart/1password.desktop".text = ''
+      [Desktop Entry]
+      Type=Application
+      Name=1Password
+      Comment=Start 1Password minimised so its SSH agent socket is available
+      Exec=1password --silent
+      Terminal=false
+      X-GNOME-Autostart-enabled=true
+    '';
 
-  # Which keys the SSH agent offers. Without this file it offers only keys in
-  # the Personal/Private vault; the keys were moved to the "1Password" vault
-  # (account "Our Family") on 2026-11-21, and the agent went silently empty
-  # ("The agent has no identities"). The file replaces the default rather than
-  # adding to it, so any vault that holds SSH keys must be listed here.
-  xdg.configFile."1Password/ssh/agent.toml".text = ''
-    [[ssh-keys]]
-    vault = "1Password"
-  '';
+    # Bring it back when it dies: systemd's XDG autostart generator turns the
+    # entry above into app-1password@autostart.service with Restart=no, so one
+    # crash left no tray icon and no SSH agent until the next login (2027-01-01:
+    # the Wayland connection dropped while an SSH approval was pending).
+    # `always`, because 1Password exits 0 even then; on-failure would miss it.
+    # So quitting from the tray brings it back too. To keep it closed:
+    #   systemctl --user stop app-1password@autostart.service
+    # The start limit ends the loop if another copy already runs (started from a
+    # terminal, say): the service's copy then hands over to it and exits at once.
+    "systemd/user/app-1password@autostart.service.d/restart.conf".text = ''
+      [Unit]
+      StartLimitIntervalSec=120
+      StartLimitBurst=5
+
+      [Service]
+      Restart=always
+      RestartSec=5
+    '';
+
+    # Which keys the SSH agent offers. Without this file it offers only keys in
+    # the Personal/Private vault; the keys were moved to the "1Password" vault
+    # (account "Our Family") on 2026-11-21, and the agent went silently empty
+    # ("The agent has no identities"). The file replaces the default rather than
+    # adding to it, so any vault that holds SSH keys must be listed here.
+    "1Password/ssh/agent.toml".text = ''
+      [[ssh-keys]]
+      vault = "1Password"
+    '';
+  };
 
   # With gcr-ssh-agent switched off system-side, nothing else sets this, so
   # tools that consult SSH_AUTH_SOCK instead of parsing ssh_config find the
